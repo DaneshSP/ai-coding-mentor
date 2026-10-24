@@ -1,0 +1,2770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>Python Quest — Learn by Playing</title>
+
+<style>
+/* =========================
+   THEME
+========================= */
+:root {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --panel: #121a2d;
+  --panel-2: #182238;
+  --editor: #0c1323;
+  --text: #edf2ff;
+  --muted: #97a6c4;
+  --line: #27334d;
+  --accent: #b8f36a;
+  --accent-text: #1b3009;
+  --purple: #aa97ff;
+  --blue: #79bcff;
+  --red: #ff9aab;
+  --gold: #ffd47a;
+  --shadow: 0 20px 60px #00000028;
+}
+
+body.light {
+  color-scheme: light;
+  --bg: #edf2fa;
+  --panel: #ffffff;
+  --panel-2: #f4f7fc;
+  --editor: #f8faff;
+  --text: #17233b;
+  --muted: #5e6d87;
+  --line: #dbe3ef;
+  --accent: #b8f36a;
+  --accent-text: #233a0e;
+  --purple: #7054d2;
+  --blue: #236fba;
+  --red: #bc3652;
+  --gold: #9b6b00;
+  --shadow: 0 15px 45px #29416b0a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 15% 0%, #7967ff10, transparent 45%),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+button, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .45; }
+
+button, a, textarea, summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 3px;
+}
+
+button {
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--panel-2);
+  border-radius: 11px;
+  padding: 10px 14px;
+  font-weight: 650;
+  transition: transform .15s, border-color .15s, background .15s;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--purple);
+  transform: translateY(-1px);
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+button.small { font-size: 12px; padding: 7px 11px; }
+button.quiet { background: transparent; }
+button.danger { color: var(--red); }
+button.icon { min-width: 42px; padding: 9px; }
+
+h1, h2, h3, p { margin-top: 0; }
+p { color: var(--muted); }
+.hidden { display: none !important; }
+.mono { font-family: "SFMono-Regular", Consolas, monospace; }
+.muted { color: var(--muted); }
+
+.app {
+  max-width: 1560px;
+  margin: auto;
+  padding: 24px;
+}
+
+/* =========================
+   HEADER
+========================= */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 47px;
+  height: 47px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: 0 7px 25px #b8f36a17;
+  font: 900 21px Consolas, monospace;
+  transform: rotate(-5deg);
+}
+
+.brand-name {
+  font-size: 20px;
+  font-weight: 850;
+  letter-spacing: -.7px;
+}
+
+.brand-name span { color: var(--accent); }
+body.light .brand-name span { color: #55851f; }
+
+.brand small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* =========================
+   MAIN LAYOUT
+========================= */
+.layout {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  box-shadow: var(--shadow);
+}
+
+.sidebar {
+  overflow: hidden;
+}
+
+.journey-head {
+  padding: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.eyebrow {
+  color: var(--purple);
+  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+  margin-bottom: 8px;
+}
+
+.journey-head h2 {
+  font-size: 18px;
+  margin-bottom: 6px;
+  letter-spacing: -.4px;
+}
+
+.journey-head p { font-size: 12px; margin-bottom: 13px; }
+
+.progress-track {
+  height: 7px;
+  background: var(--panel-2);
+  overflow: hidden;
+  border-radius: 99px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--purple), var(--accent));
+  border-radius: inherit;
+  transition: width .4s;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.map-details > summary {
+  padding: 13px 18px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.world-group { padding: 5px 10px 14px; }
+
+.world-title {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 8px;
+  font-size: 10px;
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.level-button {
+  width: 100%;
+  padding: 9px 8px;
+  margin-bottom: 3px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 10px;
+}
+
+.level-button.active {
+  background: #aa97ff13;
+  border-color: #aa97ff50;
+}
+
+.level-button:disabled { opacity: .4; }
+
+.level-number {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.level-button.done .level-number {
+  background: #b8f36a13;
+  color: var(--accent);
+  border-color: #b8f36a35;
+}
+
+body.light .level-button.done .level-number { color: #4b721b; }
+
+.level-name {
+  font-size: 11px;
+  font-weight: 650;
+  flex: 1;
+}
+
+.level-stars {
+  font-size: 8px;
+  letter-spacing: -1px;
+  color: var(--gold);
+}
+
+.sidebar-note {
+  border-top: 1px solid var(--line);
+  padding: 15px 18px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* =========================
+   DASHBOARD
+========================= */
+.main { min-width: 0; }
+
+.welcome-line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.welcome-line h1 {
+  font-size: clamp(23px, 3vw, 32px);
+  line-height: 1.2;
+  letter-spacing: -1.2px;
+  margin-bottom: 7px;
+}
+
+.welcome-line p { font-size: 13px; margin: 0; }
+
+.engine {
+  font-size: 10px;
+  padding: 7px 11px;
+  white-space: nowrap;
+  border-radius: 30px;
+  color: var(--gold);
+  background: #ffd47a0b;
+}
+
+.engine.ready {
+  color: var(--accent);
+  background: #b8f36a0b;
+}
+
+body.light .engine.ready { color: #47731b; }
+.engine.failed { color: var(--red); }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 15px;
+  border-radius: 15px;
+}
+
+.stat-icon {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--panel-2);
+  font-size: 17px;
+}
+
+.stat strong { font-size: 18px; letter-spacing: -.5px; }
+.stat small { display: block; font-size: 10px; color: var(--muted); }
+
+.mission-banner {
+  padding: 16px 19px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(110deg, #aa97ff12, #79bcff07);
+}
+
+.mission-banner h2 {
+  font-size: 15px;
+  margin: 0 0 3px;
+}
+
+.mission-banner p { margin: 0; font-size: 11px; }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 10px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+.play-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, .85fr) minmax(340px, 1.6fr);
+  gap: 18px;
+  align-items: start;
+}
+
+/* =========================
+   CHALLENGE CARD
+========================= */
+.challenge { padding: 22px; }
+
+.challenge-count {
+  color: var(--purple);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+  margin-bottom: 11px;
+}
+
+.challenge h2 {
+  font-size: 23px;
+  line-height: 1.2;
+  letter-spacing: -.7px;
+  margin-bottom: 11px;
+}
+
+.challenge-description {
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.section-label {
+  margin: 22px 0 9px;
+  font-size: 10px;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.concept {
+  background: #79bcff0a;
+  border: 1px solid #79bcff25;
+  border-radius: 11px;
+  padding: 12px;
+  font-size: 12px;
+}
+
+.concept strong {
+  display: block;
+  color: var(--blue);
+  margin-bottom: 5px;
+  font-size: 11px;
+}
+
+.concept p {
+  margin: 0;
+  white-space: pre-line;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.example {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--editor);
+  overflow: hidden;
+}
+
+.example-row {
+  padding: 11px 13px;
+}
+
+.example-row + .example-row { border-top: 1px solid var(--line); }
+
+.example-row small {
+  color: var(--muted);
+  display: block;
+  font-size: 10px;
+  margin-bottom: 5px;
+}
+
+pre {
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 12px;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.example pre { color: var(--blue); }
+
+.hint-button { width: 100%; margin-top: 20px; font-size: 12px; }
+
+.hint-box {
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 10px;
+  background: #ffd47a09;
+  border: 1px solid #ffd47a30;
+  color: var(--gold);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.encouragement {
+  margin-top: 17px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================
+   CODE EDITOR
+========================= */
+.workbench { min-width: 0; }
+
+.editor-panel { overflow: hidden; position: relative; }
+
+.editor-top {
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.file-tab {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-icon { color: var(--gold); font-weight: 800; }
+
+.editor-tools { display: flex; align-items: center; gap: 7px; }
+
+.timer {
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 0 5px;
+}
+
+.editor-area {
+  position: relative;
+  display: flex;
+  background: var(--editor);
+  min-height: 295px;
+}
+
+.line-numbers {
+  width: 47px;
+  flex-shrink: 0;
+  padding: 20px 10px 20px 0;
+  text-align: right;
+  color: var(--muted);
+  opacity: .5;
+  overflow: hidden;
+  height: 295px;
+  user-select: none;
+  font: 13px/24px "SFMono-Regular", Consolas, monospace;
+}
+
+#code {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  min-height: 295px;
+  height: 295px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  padding: 20px 20px 20px 4px;
+  background: transparent;
+  color: var(--text);
+  caret-color: var(--purple);
+  font: 13px/24px "SFMono-Regular", Consolas, monospace;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+}
+
+#code:focus-visible { outline: none; }
+
+.editor-area:focus-within {
+  box-shadow: inset 0 0 0 2px #aa97ff40;
+}
+
+.editor-bottom {
+  border-top: 1px solid var(--line);
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.editor-bottom small { color: var(--muted); font-size: 10px; }
+
+#runButton { min-width: 126px; font-size: 12px; }
+
+.pause-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--editor);
+}
+
+.pause-overlay h3 { margin: 0; font-size: 21px; }
+.pause-overlay p { font-size: 12px; }
+
+/* =========================
+   OUTPUT
+========================= */
+.output-panel { margin-top: 17px; overflow: hidden; }
+
+.output-top {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#testCount { color: var(--muted); font-size: 10px; }
+
+.output-body {
+  padding: 17px;
+  min-height: 160px;
+  max-height: 410px;
+  overflow: auto;
+}
+
+.empty-output {
+  padding: 13px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.empty-output strong {
+  color: var(--text);
+  display: block;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.feedback-title { font-size: 15px; margin-bottom: 6px; }
+.feedback-title.success { color: var(--accent); }
+body.light .feedback-title.success { color: #527b22; }
+.feedback-title.failure { color: var(--gold); }
+
+.feedback-note { font-size: 12px; margin-bottom: 14px; }
+
+.test-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-top: 8px;
+  padding: 11px;
+  background: var(--editor);
+}
+
+.test-card summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+}
+
+.test-card.good summary { color: var(--blue); }
+.test-card.bad summary { color: var(--red); }
+
+.test-detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.test-detail small {
+  font-size: 10px;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 5px;
+}
+
+.test-detail pre { font-size: 11px; }
+.test-input { grid-column: 1 / -1; }
+.error-output { color: var(--red); }
+
+.next-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+#saveLabel { color: var(--muted); font-size: 10px; }
+#nextButton { font-size: 12px; }
+
+.footer-note {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+  padding: 23px 10px 0;
+}
+
+/* =========================
+   DIALOGS / TOAST / CONFETTI
+========================= */
+dialog {
+  width: min(510px, calc(100% - 30px));
+  max-height: 88vh;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 23px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 30px 150px #0008;
+}
+
+dialog::backdrop {
+  background: #030814b8;
+  backdrop-filter: blur(7px);
+}
+
+.dialog-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.dialog-top h2 { font-size: 25px; letter-spacing: -.8px; }
+
+#dialogBody {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+#dialogBody strong { color: var(--text); }
+
+#dialogBody ul { padding-left: 20px; }
+#dialogBody li { margin-bottom: 8px; }
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.badge {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px;
+  background: var(--panel-2);
+}
+
+.badge.locked { opacity: .5; }
+.badge .badge-icon { font-size: 25px; }
+.badge strong { display: block; font-size: 12px; }
+.badge small { display: block; font-size: 10px; }
+
+.result-score {
+  text-align: center;
+  padding: 18px;
+  margin-bottom: 15px;
+  background: #aa97ff0c;
+  border: 1px solid #aa97ff35;
+  border-radius: 15px;
+}
+
+.result-score .big { font-size: 45px; color: var(--gold); }
+.result-score strong { display: block; }
+
+.toast {
+  position: fixed;
+  bottom: 23px;
+  left: 50%;
+  transform: translate(-50%, 18px);
+  z-index: 100;
+  width: max-content;
+  max-width: calc(100% - 30px);
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s, transform .2s;
+}
+
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.confetti {
+  position: fixed;
+  top: -15px;
+  width: 8px;
+  height: 13px;
+  z-index: 99;
+  pointer-events: none;
+  animation: fall 1.8s ease-in forwards;
+}
+
+@keyframes fall {
+  to { transform: translateY(103vh) rotate(640deg); opacity: 0; }
+}
+
+@media (max-width: 1150px) {
+  .layout { grid-template-columns: 215px minmax(0, 1fr); gap: 16px; }
+  .play-grid { grid-template-columns: 1fr; }
+  .challenge { padding: 20px; }
+  .stat { padding: 12px; gap: 7px; }
+  .stat-icon { width: 29px; height: 29px; font-size: 15px; }
+  .stat strong { font-size: 16px; }
+}
+
+@media (max-width: 760px) {
+  .app { padding: 15px; }
+  .layout { grid-template-columns: 1fr; }
+  .topbar { align-items: flex-start; padding-bottom: 18px; }
+  .brand-name { font-size: 17px; }
+  .brand small { font-size: 8px; letter-spacing: 1px; }
+  .logo { width: 38px; height: 38px; font-size: 17px; }
+  .header-actions { justify-content: flex-end; gap: 5px; }
+  .header-actions button { padding: 7px 9px; font-size: 11px; }
+  .header-actions .button-label { display: none; }
+  .journey-head { padding: 15px; }
+  .journey-head h2 { font-size: 15px; }
+  .journey-head p, .sidebar-note { display: none; }
+  #levelMap { max-height: 240px; overflow-y: auto; }
+  .stats { gap: 7px; }
+  .stat { padding: 10px; gap: 7px; }
+  .stat-icon { display: none; }
+  .welcome-line { margin-top: 4px; flex-wrap: wrap; }
+  .welcome-line h1 { font-size: 26px; }
+  .mission-banner { padding: 14px; }
+  .mission-banner .tag { display: none; }
+  .editor-bottom small { max-width: 130px; font-size: 9px; }
+  .test-detail { grid-template-columns: 1fr; }
+  .next-row { align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">P&gt;</div>
+      <div>
+        <div class="brand-name">python<span>quest</span></div>
+        <small>Small steps. Real code.</small>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="helpButton" class="quiet small" title="How to play">
+        ? <span class="button-label">How to play</span>
+      </button>
+      <button id="badgesButton" class="quiet small" title="Achievements">
+        🏅 <span class="button-label">Badges</span>
+      </button>
+      <button id="soundButton" class="icon small"
+        aria-label="Enable sounds" title="Enable sounds">🔇</button>
+      <button id="themeButton" class="icon small"
+        aria-label="Switch color theme" title="Switch color theme">☀️</button>
+      <button id="settingsButton" class="icon small"
+        aria-label="Open settings" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <aside class="sidebar panel">
+      <div class="journey-head">
+        <div class="eyebrow">Your adventure</div>
+        <h2>The Python Path</h2>
+        <p>One little victory at a time.</p>
+        <div class="progress-track">
+          <div class="progress-fill" id="journeyFill"></div>
+        </div>
+        <div class="progress-label">
+          <span id="journeyLabel">0 / 15 completed</span>
+          <span id="journeyPercent">0%</span>
+        </div>
+      </div>
+
+      <details class="map-details" id="mapDetails" open>
+        <summary>Explore your learning map</summary>
+        <nav id="levelMap" aria-label="Python challenges"></nav>
+      </details>
+
+      <div class="sidebar-note">
+        🌱 Mistakes are part of learning.<br>
+        There are no lives to lose here.
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="welcome-line">
+        <div>
+          <div class="eyebrow">Learn • Try • Discover</div>
+          <h1>Turn “I can't” into code.</h1>
+          <p>Your next small win is one Python program away.</p>
+        </div>
+        <button id="engineStatus" class="engine"
+          title="Click to retry if the Python engine fails to load">
+          ◌ Loading Python…
+        </button>
+      </div>
+
+      <section class="stats" aria-label="Game progress">
+        <div class="stat panel">
+          <div class="stat-icon">⚡</div>
+          <div><strong id="xpStat">0</strong><small>Total XP</small></div>
+        </div>
+        <div class="stat panel">
+          <div class="stat-icon">🌱</div>
+          <div><strong id="levelStat">1</strong><small>Learning level</small></div>
+        </div>
+        <div class="stat panel">
+          <div class="stat-icon">🔥</div>
+          <div><strong id="streakStat">0</strong><small>Clear streak</small></div>
+        </div>
+        <div class="stat panel">
+          <div class="stat-icon">⭐</div>
+          <div><strong id="starsStat">0 / 45</strong><small>Mastery stars</small></div>
+        </div>
+      </section>
+
+      <section class="mission-banner panel">
+        <div>
+          <h2 id="worldTitle">🌿 World 1 · First Steps</h2>
+          <p id="worldDescription">Meet Python and make your first programs.</p>
+        </div>
+        <span class="tag" id="difficultyTag">Beginner friendly</span>
+      </section>
+
+      <div class="play-grid">
+        <section class="challenge panel" aria-labelledby="challengeTitle">
+          <div class="challenge-count" id="challengeCount"></div>
+          <h2 id="challengeTitle"></h2>
+          <p class="challenge-description" id="challengeDescription"></p>
+
+          <div class="concept">
+            <strong>🧠 Tiny lesson</strong>
+            <p id="conceptText"></p>
+          </div>
+
+          <div class="section-label">Example test</div>
+          <div class="example">
+            <div class="example-row">
+              <small id="exampleInputLabel">Input</small>
+              <pre id="exampleInput"></pre>
+            </div>
+            <div class="example-row">
+              <small>Expected output</small>
+              <pre id="exampleOutput"></pre>
+            </div>
+          </div>
+
+          <button id="hintButton" class="hint-button quiet">
+            💡 Give me a little hint
+          </button>
+          <div id="hintBox" class="hint-box hidden"></div>
+
+          <p class="encouragement">
+            Unlimited tries. No countdown. Understand it first; speed can wait.
+          </p>
+        </section>
+
+        <div class="workbench">
+
+          <section class="editor-panel panel" aria-label="Python editor">
+            <div class="editor-top">
+              <div class="file-tab">
+                <span class="file-icon">Py</span>
+                <span>main.py</span>
+                <span class="tag">Python 3</span>
+              </div>
+
+              <div class="editor-tools">
+                <span class="timer" id="timer" title="Active practice time">00:00</span>
+                <button id="pauseButton" class="small quiet"
+                  aria-label="Pause practice" title="Pause practice">Ⅱ</button>
+                <button id="resetCodeButton" class="small quiet"
+                  aria-label="Restore starter code" title="Restore starter code">↺</button>
+              </div>
+            </div>
+
+            <div class="editor-area">
+              <div id="lineNumbers" class="line-numbers" aria-hidden="true">1</div>
+              <textarea
+                id="code"
+                aria-label="Write your Python code here"
+                spellcheck="false"
+                autocapitalize="off"
+                autocomplete="off"
+                autocorrect="off"
+                maxlength="40000"
+                wrap="off"
+              ></textarea>
+
+              <div id="pauseOverlay" class="pause-overlay hidden">
+                <span style="font-size:32px">☕</span>
+                <h3>A little brain break.</h3>
+                <p>Your code is right where you left it.</p>
+                <button id="resumeButton" class="primary">Resume learning →</button>
+              </div>
+            </div>
+
+            <div class="editor-bottom">
+              <small>Tab → indent · Ctrl / ⌘ + Enter → run</small>
+              <button id="runButton" class="primary" disabled>▶ Run code</button>
+            </div>
+          </section>
+
+          <section class="output-panel panel" aria-label="Code test results">
+            <div class="output-top">
+              <span>›_ Test console</span>
+              <span id="testCount">Waiting for your code</span>
+            </div>
+            <div id="output" class="output-body" aria-live="polite"></div>
+          </section>
+
+          <div class="next-row">
+            <span id="saveLabel" role="status">✓ Progress saves automatically</span>
+            <button id="nextButton" disabled>Next challenge →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        Built for curious beginners. Python runs in your browser.
+        Progress stays on this device.
+      </div>
+    </main>
+  </div>
+</div>
+
+<dialog id="modal" aria-labelledby="dialogTitle">
+  <div class="dialog-top">
+    <h2 id="dialogTitle"></h2>
+    <button id="closeDialog" class="small quiet" aria-label="Close dialog">✕</button>
+  </div>
+  <div id="dialogBody"></div>
+  <div id="dialogActions" class="dialog-actions"></div>
+</dialog>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+"use strict";
+
+/* =========================
+   CONTENT: 3 WORLDS / 15 LEVELS
+========================= */
+const WORLDS = [
+  {
+    name: "First Steps",
+    icon: "🌿",
+    description: "Meet Python and make your first programs.",
+    difficulty: "Beginner friendly"
+  },
+  {
+    name: "Logic Lab",
+    icon: "🧩",
+    description: "Make decisions, spot patterns, and repeat useful actions.",
+    difficulty: "Growing confidence"
+  },
+  {
+    name: "Builder Studio",
+    icon: "🚀",
+    description: "Combine your skills into useful little programs.",
+    difficulty: "Final learning world"
+  }
+];
+
+const inputTest = (inputs, expected) => ({ inputs, expected });
+const callTest = (after, expected) => ({ inputs: [], after, expected });
+
+const CHALLENGES = [
+  {
+    world: 0,
+    title: "Hello, Python!",
+    description:
+      'Every coder starts with a hello.\n\nWrite a program that prints exactly:\nHello, Python!',
+    concept:
+      'print() displays text.\nPut text inside quotation marks.\nExample: print("Good morning!")',
+    starter:
+      '# Your first Python program!\n# Print the greeting below.\n\n',
+    hints: [
+      'Use print() with the greeting inside its parentheses.',
+      'Spelling and punctuation matter. Put "Hello, Python!" inside print().'
+    ],
+    tests: [
+      inputTest([], "Hello, Python!")
+    ]
+  },
+  {
+    world: 0,
+    title: "The Pencil Box",
+    description:
+      'You have 7 blue pencils and 5 green pencils.\n\nCreate variables named blue and green, then print their total.',
+    concept:
+      'Variables store values.\nExample:\napples = 2\npears = 3\nprint(apples + pears)',
+    starter:
+      '# Store the two pencil counts.\nblue = 7\ngreen = 5\n\n# Print their total.\n',
+    hints: [
+      'The + operator adds two numbers.',
+      'Use print() around the expression blue + green.'
+    ],
+    tests: [
+      inputTest([], "12")
+    ]
+  },
+  {
+    world: 0,
+    title: "A Friendly Welcome",
+    description:
+      'Read a student’s name using input().\n\nPrint a greeting in this format:\nHello, Ada!\n\nYour program should work with different names.',
+    concept:
+      'input() reads one line of text.\nAn f-string inserts variables into text.\nExample:\ncity = input()\nprint(f"I love {city}")',
+    starter:
+      '# Read the name.\nname = input()\n\n# Print a personal greeting.\n',
+    hints: [
+      'Use an f-string to place name between "Hello, " and "!".',
+      'Inside an f-string, {name} is replaced with the value stored in name.'
+    ],
+    tests: [
+      inputTest(["Ada"], "Hello, Ada!"),
+      inputTest(["Sam"], "Hello, Sam!"),
+      inputTest(["Maya"], "Hello, Maya!")
+    ]
+  },
+  {
+    world: 0,
+    title: "Number Mixer",
+    description:
+      'Read two whole numbers, one on each line.\n\nPrint their sum.\nRemember: input() gives you text, not a number.',
+    concept:
+      'int() converts number text into an integer.\nExample:\nnumber = int(input())\nprint(number + 1)',
+    starter:
+      '# Read two integers.\na = int(input())\nb = int(input())\n\n# Print their sum.\n',
+    hints: [
+      'You already have two integers: a and b.',
+      'Print a + b. Do not put the variable names in quotes.'
+    ],
+    tests: [
+      inputTest(["7", "5"], "12"),
+      inputTest(["4", "-2"], "2"),
+      inputTest(["10", "0"], "10")
+    ]
+  },
+  {
+    world: 0,
+    title: "The Ticket Booth",
+    description:
+      'A science fair ticket costs 3 coins.\n\nRead the number of tickets and print the total cost.\nPrint only the number, with no extra words.',
+    concept:
+      'Use * for multiplication.\nExample:\nprice = 4\nquantity = 2\nprint(price * quantity)',
+    starter:
+      'tickets = int(input())\nprice = 3\n\n# Calculate and print the cost.\n',
+    hints: [
+      'Total cost = number of tickets × price.',
+      'Python uses an asterisk (*) instead of ×.'
+    ],
+    tests: [
+      inputTest(["4"], "12"),
+      inputTest(["1"], "3"),
+      inputTest(["0"], "0"),
+      inputTest(["12"], "36")
+    ]
+  },
+
+  {
+    world: 1,
+    title: "Ready or Practice?",
+    description:
+      'Read a quiz score.\n\nIf it is 10 or higher, print Ready.\nOtherwise, print Practice.',
+    concept:
+      'if and else choose what happens.\nExample:\nif age >= 18:\n    print("Adult")\nelse:\n    print("Young")\n\nIndented lines belong to their block.',
+    starter:
+      'score = int(input())\n\n# Make your decision below.\n',
+    hints: [
+      'The comparison >= means "greater than or equal to".',
+      'Write if score >= 10: and indent its print(). Add an else: block for the other result.'
+    ],
+    tests: [
+      inputTest(["10"], "Ready"),
+      inputTest(["9"], "Practice"),
+      inputTest(["14"], "Ready")
+    ]
+  },
+  {
+    world: 1,
+    title: "Even Explorer",
+    description:
+      'Read a whole number.\n\nPrint Even if it is divisible by 2.\nOtherwise, print Odd.',
+    concept:
+      '% gives the remainder after division.\n8 % 2 is 0.\n7 % 2 is 1.\n\nUse == to test equality.',
+    starter:
+      'number = int(input())\n\n# Is the remainder after division by 2 zero?\n',
+    hints: [
+      'An even number has a remainder of 0 when divided by 2.',
+      'Your condition is number % 2 == 0. Use if / else and print the matching word.'
+    ],
+    tests: [
+      inputTest(["8"], "Even"),
+      inputTest(["7"], "Odd"),
+      inputTest(["0"], "Even"),
+      inputTest(["-3"], "Odd")
+    ]
+  },
+  {
+    world: 1,
+    title: "Step by Step",
+    description:
+      'Read a positive integer n.\n\nPrint every number from 1 to n, each on its own line.',
+    concept:
+      'A for loop repeats an action.\nrange(start, stop) excludes stop.\nExample:\nfor number in range(1, 4):\n    print(number)',
+    starter:
+      'n = int(input())\n\n# Count from 1 through n.\n',
+    hints: [
+      'To include n, the range must stop at n + 1.',
+      'Loop over range(1, n + 1), then print the loop variable inside the indented block.'
+    ],
+    tests: [
+      inputTest(["3"], "1\n2\n3"),
+      inputTest(["1"], "1"),
+      inputTest(["5"], "1\n2\n3\n4\n5")
+    ]
+  },
+  {
+    world: 1,
+    title: "Collect the Numbers",
+    description:
+      'Read a positive integer n.\n\nCalculate the sum of all numbers from 1 to n and print the final total.\nFor n = 4, the total is 1 + 2 + 3 + 4.',
+    concept:
+      'An accumulator stores a running total.\ntotal = 0\ntotal += 5\n\n+= adds a value to a variable.',
+    starter:
+      'n = int(input())\ntotal = 0\n\n# Add each number from 1 to n.\n\n# Print the final total after the loop.\n',
+    hints: [
+      'Start total at 0. Use a for loop to visit the numbers from 1 to n.',
+      'Inside the loop, use total += number. Print total outside the loop, without indentation.'
+    ],
+    tests: [
+      inputTest(["4"], "10"),
+      inputTest(["1"], "1"),
+      inputTest(["10"], "55")
+    ]
+  },
+  {
+    world: 1,
+    title: "Launch Countdown",
+    description:
+      'Read a positive integer n.\n\nUse a while loop to print n down to 1, one number per line.\nThen print Go!',
+    concept:
+      'while repeats while a condition is true.\nExample:\nwhile energy > 0:\n    energy -= 1\n\nUpdate your variable so the loop ends.',
+    starter:
+      'n = int(input())\n\n# Count down with a while loop.\n\n# Print Go! after the countdown.\n',
+    hints: [
+      'Keep looping while n > 0. Print n and then decrease it.',
+      'Use n -= 1 inside the loop. Put print("Go!") after the loop, without indentation.'
+    ],
+    tests: [
+      inputTest(["3"], "3\n2\n1\nGo!"),
+      inputTest(["1"], "1\nGo!"),
+      inputTest(["5"], "5\n4\n3\n2\n1\nGo!")
+    ]
+  },
+
+  {
+    world: 2,
+    title: "The Number List",
+    description:
+      'Read a line containing whole numbers separated by spaces.\n\nPrint the sum of all the numbers on that line.',
+    concept:
+      'split() separates text into a list.\n"2 4 6".split() gives ["2", "4", "6"].\n\nLoop through the list and convert each item with int().',
+    starter:
+      'items = input().split()\ntotal = 0\n\n# Convert and add each item.\n\n# Print the total.\n',
+    hints: [
+      'Use for item in items: to visit each piece of text.',
+      'Inside the loop, add int(item) to total. Print total after the loop.'
+    ],
+    tests: [
+      inputTest(["4 7 9"], "20"),
+      inputTest(["1 2 3 4 5"], "15"),
+      inputTest(["-5 5 10"], "10")
+    ]
+  },
+  {
+    world: 2,
+    title: "Fruit Lookup",
+    description:
+      'A dictionary stores the points for each fruit.\n\nRead a fruit name and print its points.\nThe input will be apple, banana, or cherry.',
+    concept:
+      'Dictionaries connect keys to values.\nExample:\ncolors = {"sky": "blue"}\nprint(colors["sky"])\n\nA variable can also be used as a key.',
+    starter:
+      'points = {"apple": 3, "banana": 5, "cherry": 7}\nfruit = input()\n\n# Look up the fruit and print its points.\n',
+    hints: [
+      'Use square brackets to look up a value in the points dictionary.',
+      'points[fruit] uses the fruit name stored in the variable. Print that value.'
+    ],
+    tests: [
+      inputTest(["banana"], "5"),
+      inputTest(["apple"], "3"),
+      inputTest(["cherry"], "7")
+    ]
+  },
+  {
+    world: 2,
+    title: "Double Machine",
+    description:
+      'Write a function named double that accepts n and returns twice its value.\n\nDo not use input() or call the function yourself. The game will call it with different numbers.',
+    concept:
+      'def creates a reusable function.\nreturn sends a value back.\nExample:\ndef add_one(n):\n    return n + 1',
+    starter:
+      'def double(n):\n    # Return twice n.\n    pass\n',
+    hints: [
+      'Replace pass with a return statement.',
+      'Twice a number means n * 2. Return the result; do not print inside the function.'
+    ],
+    tests: [
+      callTest("print(double(4))", "8"),
+      callTest("print(double(0))", "0"),
+      callTest("print(double(-3))", "-6")
+    ]
+  },
+  {
+    world: 2,
+    title: "Vowel Detective",
+    description:
+      'Write count_vowels(word), returning the number of vowels in word.\n\nThe vowels are a, e, i, o, u. Count both uppercase and lowercase letters.\nThe game will call your function.',
+    concept:
+      'word.lower() makes lowercase text.\nUse in to test membership:\nif letter in "aeiou":\n    count += 1\n\nYou can loop through a string.',
+    starter:
+      'def count_vowels(word):\n    count = 0\n\n    # Check each letter in word.lower().\n\n    return count\n',
+    hints: [
+      'Inside the function, loop with for letter in word.lower():.',
+      'Inside that loop, check if letter in "aeiou":. Add 1 to count when the check is true.'
+    ],
+    tests: [
+      callTest('print(count_vowels("Python"))', "1"),
+      callTest('print(count_vowels("education"))', "5"),
+      callTest('print(count_vowels("AEIOU"))', "5"),
+      callTest('print(count_vowels("sky"))', "0")
+    ]
+  },
+  {
+    world: 2,
+    title: "The Badge Builder",
+    description:
+      'Final challenge! Write a function named badge(score).\n\nReturn "Gold" for a score of 80 or above.\nReturn "Silver" for 50–79.\nReturn "Bronze" for anything lower.\n\nThe game will test the boundary values too.',
+    concept:
+      'elif means "otherwise, if".\nCheck the highest threshold first:\nif condition:\n    return "A"\nelif another_condition:\n    return "B"\nelse:\n    return "C"',
+    starter:
+      'def badge(score):\n    # Choose the correct badge.\n    pass\n',
+    hints: [
+      'Check score >= 80 first. Otherwise, check score >= 50.',
+      'Return "Gold" in the first branch, "Silver" in the elif branch, and "Bronze" in the else branch.'
+    ],
+    tests: [
+      callTest("print(badge(100))", "Gold"),
+      callTest("print(badge(80))", "Gold"),
+      callTest("print(badge(79))", "Silver"),
+      callTest("print(badge(50))", "Silver"),
+      callTest("print(badge(49))", "Bronze"),
+      callTest("print(badge(0))", "Bronze")
+    ]
+  }
+];
+
+/* =========================
+   STATE & LOCAL SAVES
+========================= */
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = "python-quest-v1";
+
+function freshState() {
+  return {
+    version: 1,
+    current: 0,
+    completed: {},
+    drafts: {},
+    attempts: {},
+    hints: {},
+    times: {},
+    streak: 0,
+    bestStreak: 0,
+    theme: "dark",
+    sound: false,
+    welcomed: false
+  };
+}
+
+function readState() {
+  const clean = freshState();
+
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (!raw || raw.version !== 1) return clean;
+
+    for (let i = 0; i < CHALLENGES.length; i++) {
+      if (typeof raw.drafts?.[i] === "string") {
+        clean.drafts[i] = raw.drafts[i].slice(0, 40000);
+      }
+
+      for (const key of ["attempts", "hints", "times"]) {
+        const value = raw[key]?.[i];
+        if (Number.isFinite(value) && value >= 0) {
+          clean[key][i] = Math.floor(value);
+        }
+      }
+
+      clean.hints[i] = Math.min(clean.hints[i] || 0, 2);
+
+      const done = raw.completed?.[i];
+      if (done && Number.isInteger(done.stars) &&
+          done.stars >= 1 && done.stars <= 3) {
+        clean.completed[i] = { stars: done.stars };
+      }
+    }
+
+    clean.current = Number.isInteger(raw.current)
+      ? Math.max(0, Math.min(CHALLENGES.length - 1, raw.current))
+      : 0;
+
+    clean.streak = Number.isFinite(raw.streak)
+      ? Math.max(0, Math.floor(raw.streak)) : 0;
+
+    clean.bestStreak = Number.isFinite(raw.bestStreak)
+      ? Math.max(clean.streak, Math.floor(raw.bestStreak)) : clean.streak;
+
+    clean.theme = raw.theme === "light" ? "light" : "dark";
+    clean.sound = raw.sound === true;
+    clean.welcomed = raw.welcomed === true;
+
+  } catch {
+    // The game still works if storage is unavailable.
+  }
+
+  return clean;
+}
+
+let state = readState();
+let paused = false;
+let busy = false;
+let engineReady = false;
+let engineFailed = false;
+let worker = null;
+let runTimeout = null;
+let bootTimeout = null;
+let saveTimeout = null;
+let toastTimeout = null;
+let audioContext = null;
+let activeRun = null;
+
+function unlocked(index) {
+  if (index === 0) return true;
+
+  for (let i = 0; i < index; i++) {
+    if (!state.completed[i]) return false;
+  }
+
+  return true;
+}
+
+if (!unlocked(state.current)) {
+  state.current = CHALLENGES.findIndex((_, i) => !state.completed[i]);
+  if (state.current < 0) state.current = 0;
+}
+
+function save() {
+  clearTimeout(saveTimeout);
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    $("saveLabel").textContent = "✓ Saved on this device";
+  } catch {
+    $("saveLabel").textContent = "⚠ Browser storage unavailable — keep this tab open";
+  }
+}
+
+function delayedSave() {
+  $("saveLabel").textContent = "Saving…";
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(save, 350);
+}
+
+function completedCount() {
+  return Object.keys(state.completed).length;
+}
+
+function totalStars() {
+  return Object.values(state.completed)
+    .reduce((sum, item) => sum + item.stars, 0);
+}
+
+function totalXP() {
+  return completedCount() * 100 + totalStars() * 25;
+}
+
+function formatTime(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  return `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+function toast(message) {
+  clearTimeout(toastTimeout);
+  $("toast").textContent = message;
+  $("toast").classList.add("show");
+  toastTimeout = setTimeout(() => $("toast").classList.remove("show"), 3300);
+}
+
+/* =========================
+   THEME & SMALL AUDIO CUES
+========================= */
+function applyPreferences() {
+  document.body.classList.toggle("light", state.theme === "light");
+  $("themeButton").textContent = state.theme === "dark" ? "☀️" : "🌙";
+  $("themeButton").setAttribute(
+    "aria-label",
+    state.theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+  );
+
+  $("soundButton").textContent = state.sound ? "🔊" : "🔇";
+  $("soundButton").setAttribute(
+    "aria-label", state.sound ? "Disable sounds" : "Enable sounds"
+  );
+  $("soundButton").setAttribute("aria-pressed", String(state.sound));
+}
+
+function prepareAudio() {
+  if (!state.sound) return;
+
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+
+    if (!audioContext) audioContext = new Audio();
+    if (audioContext.state === "suspended") audioContext.resume();
+  } catch {
+    // Audio is optional.
+  }
+}
+
+function playTone(success) {
+  if (!state.sound || !audioContext) return;
+
+  try {
+    const notes = success ? [523.25, 659.25, 783.99] : [329.63, 293.66];
+    const now = audioContext.currentTime;
+
+    notes.forEach((frequency, index) => {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const start = now + index * .105;
+
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+
+      gain.gain.setValueAtTime(.0001, start);
+      gain.gain.exponentialRampToValueAtTime(.075, start + .015);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + .2);
+
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(start + .22);
+    });
+  } catch {}
+}
+
+function confetti() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const colors = ["#b8f36a", "#aa97ff", "#79bcff", "#ffd47a"];
+
+  for (let i = 0; i < 30; i++) {
+    const bit = document.createElement("div");
+    bit.className = "confetti";
+    bit.style.left = `${Math.random() * 100}vw`;
+    bit.style.background = colors[i % colors.length];
+    bit.style.animationDelay = `${Math.random() * .4}s`;
+    bit.style.transform = `rotate(${Math.random() * 180}deg)`;
+    document.body.appendChild(bit);
+    setTimeout(() => bit.remove(), 2600);
+  }
+}
+
+/* =========================
+   MAP & EDITOR RENDERING
+========================= */
+function renderStats() {
+  const count = completedCount();
+  const percent = Math.round(count / CHALLENGES.length * 100);
+
+  $("xpStat").textContent = totalXP();
+  $("levelStat").textContent = Math.floor(totalXP() / 300) + 1;
+  $("streakStat").textContent = state.streak;
+  $("starsStat").textContent = `${totalStars()} / 45`;
+  $("journeyFill").style.width = `${percent}%`;
+  $("journeyLabel").textContent = `${count} / 15 completed`;
+  $("journeyPercent").textContent = `${percent}%`;
+}
+
+function renderMap() {
+  const map = $("levelMap");
+  map.replaceChildren();
+
+  WORLDS.forEach((world, worldIndex) => {
+    const group = document.createElement("div");
+    group.className = "world-group";
+
+    const title = document.createElement("div");
+    title.className = "world-title";
+
+    const label = document.createElement("span");
+    label.textContent = `${world.icon} ${world.name}`;
+
+    const progress = document.createElement("span");
+    const indices = CHALLENGES.map((c, i) => c.world === worldIndex ? i : -1)
+      .filter(i => i >= 0);
+
+    progress.textContent =
+      `${indices.filter(i => state.completed[i]).length}/5`;
+
+    title.append(label, progress);
+    group.appendChild(title);
+
+    indices.forEach(index => {
+      const button = document.createElement("button");
+      const done = state.completed[index];
+
+      button.className =
+        `level-button${index === state.current ? " active" : ""}${done ? " done" : ""}`;
+
+      button.disabled = !unlocked(index) || busy;
+      button.setAttribute(
+        "aria-label",
+        `Challenge ${index + 1}: ${CHALLENGES[index].title}` +
+        (done ? `, completed with ${done.stars} stars` : "") +
+        (!unlocked(index) ? ", locked" : "")
+      );
+
+      if (index === state.current) button.setAttribute("aria-current", "step");
+
+      const number = document.createElement("span");
+      number.className = "level-number";
+      number.textContent = done ? "✓" : unlocked(index) ? index + 1 : "·";
+
+      const name = document.createElement("span");
+      name.className = "level-name";
+      name.textContent = CHALLENGES[index].title;
+
+      const stars = document.createElement("span");
+      stars.className = "level-stars";
+      stars.textContent = done ? "★".repeat(done.stars) : "";
+
+      button.append(number, name, stars);
+      button.addEventListener("click", () => selectChallenge(index));
+      group.appendChild(button);
+    });
+
+    map.appendChild(group);
+  });
+}
+
+function lineNumbers() {
+  const count = $("code").value.split("\n").length;
+  $("lineNumbers").textContent =
+    Array.from({ length: count }, (_, index) => index + 1).join("\n");
+
+  $("lineNumbers").style.height = `${$("code").clientHeight}px`;
+  $("lineNumbers").scrollTop = $("code").scrollTop;
+}
+
+function storeDraft() {
+  state.drafts[state.current] = $("code").value;
+  lineNumbers();
+  delayedSave();
+}
+
+function renderHints() {
+  const challenge = CHALLENGES[state.current];
+  const count = state.hints[state.current] || 0;
+
+  $("hintBox").classList.toggle("hidden", count === 0);
+  $("hintBox").textContent = challenge.hints
+    .slice(0, count)
+    .map((hint, index) => `${index + 1}. ${hint}`)
+    .join("\n\n");
+
+  $("hintButton").textContent =
+    count === 0 ? "💡 Give me a little hint" :
+    count === 1 ? "💡 Show one more hint" :
+    "💡 Both hints revealed";
+
+  $("hintButton").disabled = count >= 2 || busy || paused;
+}
+
+function idleOutput() {
+  $("output").replaceChildren();
+
+  const box = document.createElement("div");
+  box.className = "empty-output";
+
+  const title = document.createElement("strong");
+  title.textContent = state.completed[state.current]
+    ? "✓ Challenge completed — practice again anytime."
+    : "Your next “aha!” moment starts here.";
+
+  const text = document.createElement("span");
+  text.textContent =
+    "Write your code, then press Run code. The game will check it using real Python.";
+
+  box.append(title, text);
+  $("output").appendChild(box);
+  $("testCount").textContent =
+    `${CHALLENGES[state.current].tests.length} test cases`;
+}
+
+function renderChallenge() {
+  const challenge = CHALLENGES[state.current];
+  const world = WORLDS[challenge.world];
+  const example = challenge.tests[0];
+
+  $("worldTitle").textContent =
+    `${world.icon} World ${challenge.world + 1} · ${world.name}`;
+
+  $("worldDescription").textContent = world.description;
+  $("difficultyTag").textContent = world.difficulty;
+  $("challengeCount").textContent =
+    `CHALLENGE ${String(state.current + 1).padStart(2, "0")} / 15`;
+
+  $("challengeTitle").textContent = challenge.title;
+  $("challengeDescription").textContent = challenge.description;
+  $("conceptText").textContent = challenge.concept;
+
+  $("exampleInputLabel").textContent =
+    example.after ? "The game calls" : "Input — one value per line";
+
+  $("exampleInput").textContent =
+    example.after || (example.inputs.length ? example.inputs.join("\n") : "No input needed");
+
+  $("exampleOutput").textContent = example.expected;
+
+  $("code").value = state.drafts[state.current] ?? challenge.starter;
+  $("code").scrollTop = 0;
+  $("timer").textContent = formatTime(state.times[state.current] || 0);
+
+  paused = false;
+  $("pauseOverlay").classList.add("hidden");
+
+  lineNumbers();
+  renderHints();
+  idleOutput();
+  syncControls();
+  renderMap();
+  renderStats();
+}
+
+function selectChallenge(index) {
+  if (busy || !unlocked(index)) return;
+
+  state.drafts[state.current] = $("code").value;
+  state.current = index;
+  save();
+  renderChallenge();
+
+  if (window.innerWidth <= 760) {
+    $("mapDetails").open = false;
+    $("challengeTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+function syncControls() {
+  $("runButton").disabled = busy || paused || !engineReady;
+  $("runButton").textContent = busy ? "◌ Checking…" : "▶ Run code";
+
+  $("code").disabled = paused || busy;
+  $("pauseButton").disabled = busy || paused;
+  $("resetCodeButton").disabled = busy || paused;
+
+  $("nextButton").disabled =
+    busy || paused || !state.completed[state.current];
+
+  $("nextButton").textContent =
+    state.current === CHALLENGES.length - 1
+      ? "See your results 🏁"
+      : "Next challenge →";
+
+  renderHints();
+}
+
+function setPaused(value) {
+  if (busy) return;
+
+  paused = value;
+  $("pauseOverlay").classList.toggle("hidden", !paused);
+  syncControls();
+
+  if (paused) {
+    $("resumeButton").focus();
+    save();
+  } else {
+    $("code").focus();
+  }
+}
+
+/* =========================
+   REAL PYTHON ENGINE
+   Runs in a worker so loops do
+   not freeze the game interface.
+========================= */
+function pythonWorkerMain() {
+  let python = null;
+
+  function reportError(error) {
+    self.postMessage({
+      type: "engine-error",
+      message: String(error?.message || error)
+    });
+  }
+
+  async function initialize() {
+    try {
+      importScripts(
+        "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"
+      );
+
+      python = await loadPyodide({
+        indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"
+      });
+
+      self.postMessage({ type: "ready" });
+    } catch (error) {
+      reportError(error);
+    }
+  }
+
+  self.onmessage = async event => {
+    if (event.data.type !== "run" || !python) return;
+
+    try {
+      python.globals.set("__pq_source", event.data.code);
+      python.globals.set("__pq_cases", JSON.stringify(event.data.tests));
+
+      const serialized = await python.runPythonAsync(`
+import io as _pq_io
+import json as _pq_json
+import contextlib as _pq_contextlib
+import traceback as _pq_traceback
+
+class _PQCapture(_pq_io.StringIO):
+    def write(self, text):
+        if self.tell() + len(text) > 10000:
+            raise RuntimeError("Too much output. Check whether your loop stops.")
+        return super().write(text)
+
+def _pq_run_all():
+    results = []
+
+    for case in _pq_json.loads(__pq_cases):
+        output = _PQCapture()
+        errors = _PQCapture()
+        inputs = iter(case.get("inputs", []))
+        error_text = ""
+
+        def student_input(prompt=""):
+            # Prompts are omitted from grading output intentionally.
+            try:
+                return next(inputs)
+            except StopIteration:
+                raise EOFError(
+                    "Your program requested more input than this test provides."
+                ) from None
+
+        namespace = {
+            "__name__": "__main__",
+            "input": student_input
+        }
+
+        try:
+            with _pq_contextlib.redirect_stdout(output), \\
+                 _pq_contextlib.redirect_stderr(errors):
+                exec(
+                    compile(__pq_source, "<student>", "exec"),
+                    namespace,
+                    namespace
+                )
+
+                if case.get("after"):
+                    exec(
+                        compile(case["after"], "<game-test>", "exec"),
+                        namespace,
+                        namespace
+                    )
+
+        except BaseException as exc:
+            line = getattr(exc, "lineno", None)
+
+            for frame in _pq_traceback.extract_tb(exc.__traceback__):
+                if frame.filename == "<student>":
+                    line = frame.lineno
+
+            location = (" on line " + str(line)) if line else ""
+            error_text = (
+                type(exc).__name__ + location + ": " + str(exc)
+            )
+
+        results.append({
+            "output": output.getvalue(),
+            "stderr": errors.getvalue(),
+            "error": error_text
+        })
+
+    return _pq_json.dumps(results)
+
+_pq_run_all()
+      `);
+
+      self.postMessage({
+        type: "result",
+        results: JSON.parse(serialized)
+      });
+    } catch (error) {
+      self.postMessage({
+        type: "run-error",
+        message: String(error?.message || error)
+      });
+    }
+  };
+
+  initialize();
+}
+
+function setEngineStatus(text, status = "") {
+  $("engineStatus").textContent = text;
+  $("engineStatus").className = `engine ${status}`;
+}
+
+function engineFailure(message) {
+  clearTimeout(runTimeout);
+  clearTimeout(bootTimeout);
+
+  if (worker) worker.terminate();
+  worker = null;
+  engineReady = false;
+  engineFailed = true;
+  busy = false;
+  activeRun = null;
+
+  setEngineStatus("↻ Retry Python engine", "failed");
+  syncControls();
+  renderMap();
+
+  showMessage(
+    "The Python engine could not load.",
+    message + " Check your internet connection, then click Retry Python engine.",
+    false
+  );
+}
+
+function bootEngine() {
+  clearTimeout(runTimeout);
+  clearTimeout(bootTimeout);
+
+  if (worker) worker.terminate();
+
+  engineReady = false;
+  engineFailed = false;
+  setEngineStatus("◌ Loading Python…");
+  syncControls();
+
+  let url;
+
+  try {
+    const blob = new Blob(
+      [`(${pythonWorkerMain.toString()})()`],
+      { type: "application/javascript" }
+    );
+
+    url = URL.createObjectURL(blob);
+    const thisWorker = new Worker(url);
+    worker = thisWorker;
+    URL.revokeObjectURL(url);
+
+    bootTimeout = setTimeout(() => {
+      if (worker === thisWorker && !engineReady) {
+        engineFailure("The download took too long.");
+      }
+    }, 90000);
+
+    thisWorker.onmessage = event => {
+      if (worker !== thisWorker) return;
+      const data = event.data;
+
+      if (data.type === "ready") {
+        clearTimeout(bootTimeout);
+        engineReady = true;
+        engineFailed = false;
+        setEngineStatus("● Python ready", "ready");
+        syncControls();
+        return;
+      }
+
+      if (data.type === "engine-error") {
+        console.error(data.message);
+        engineFailure("The browser could not download or start Python.");
+        return;
+      }
+
+      if (data.type === "result" && activeRun) {
+        clearTimeout(runTimeout);
+        const run = activeRun;
+        activeRun = null;
+        busy = false;
+        processResults(run, data.results);
+        return;
+      }
+
+      if (data.type === "run-error") {
+        clearTimeout(runTimeout);
+        busy = false;
+        activeRun = null;
+
+        showMessage(
+          "Let's try that again.",
+          "The Python runtime encountered an internal problem. Your draft is saved. Reloading the engine…",
+          false
+        );
+
+        console.error(data.message);
+        renderMap();
+        bootEngine();
+      }
+    };
+
+    thisWorker.onerror = event => {
+      if (worker !== thisWorker) return;
+      event.preventDefault();
+      engineFailure("Your browser could not start the Python worker.");
+    };
+
+  } catch (error) {
+    if (url) URL.revokeObjectURL(url);
+    console.error(error);
+    engineFailure("Workers may be blocked by your browser settings.");
+  }
+}
+
+/* =========================
+   RUNNING & FEEDBACK
+========================= */
+function normalizeOutput(text) {
+  return String(text)
+    .replace(/\r/g, "")
+    .split("\n")
+    .map(line => line.trimEnd())
+    .join("\n")
+    .trim();
+}
+
+function showMessage(title, note, success) {
+  $("output").replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.className = `feedback-title ${success ? "success" : "failure"}`;
+  heading.textContent = title;
+
+  const paragraph = document.createElement("p");
+  paragraph.className = "feedback-note";
+  paragraph.textContent = note;
+
+  $("output").append(heading, paragraph);
+}
+
+function runCode() {
+  if (!engineReady || busy || paused || $("modal").open) return;
+
+  if (!$("code").value.trim()) {
+    toast("Write a little Python first. The tiny lesson can help!");
+    $("code").focus();
+    return;
+  }
+
+  prepareAudio();
+
+  state.drafts[state.current] = $("code").value;
+  state.attempts[state.current] = (state.attempts[state.current] || 0) + 1;
+
+  activeRun = {
+    index: state.current,
+    wasCompleted: Boolean(state.completed[state.current])
+  };
+
+  busy = true;
+  save();
+  syncControls();
+  renderMap();
+
+  $("testCount").textContent = "Running real Python…";
+  showMessage(
+    "Checking your program…",
+    "The game is trying every test case. You don't need to enter input manually.",
+    true
+  );
+
+  worker.postMessage({
+    type: "run",
+    code: $("code").value,
+    tests: CHALLENGES[state.current].tests
+  });
+
+  runTimeout = setTimeout(() => {
+    if (!busy) return;
+
+    busy = false;
+    activeRun = null;
+    state.streak = 0;
+    save();
+    renderStats();
+    renderMap();
+
+    $("testCount").textContent = "Execution stopped";
+
+    showMessage(
+      "Your program is taking a little too long.",
+      "It was stopped after 8 seconds. Check that every loop changes its condition and eventually ends. Your code is still saved.",
+      false
+    );
+
+    playTone(false);
+    bootEngine();
+  }, 8000);
+}
+
+function friendlyError(error) {
+  if (error.includes("IndentationError") || error.includes("TabError")) {
+    return "Python uses indentation to group code. Use four spaces inside if, for, while, and def blocks.";
+  }
+
+  if (error.includes("SyntaxError")) {
+    return "Check for missing quotation marks, closing parentheses, or a colon after if, for, while, or def.";
+  }
+
+  if (error.includes("NameError")) {
+    return "A name was used before Python knew its value. Check spelling and define variables before using them.";
+  }
+
+  if (error.includes("TypeError")) {
+    return "Two values may have incompatible types. Remember that input() returns text; int() converts whole-number text.";
+  }
+
+  if (error.includes("ValueError")) {
+    return "A value could not be converted or used as expected. Check what the test input contains.";
+  }
+
+  if (error.includes("EOFError")) {
+    return "Your code called input() too many times. Check how many lines of input this challenge provides.";
+  }
+
+  if (error.includes("KeyError")) {
+    return "That dictionary key was not found. Use the key stored in the input variable and check its spelling.";
+  }
+
+  if (error.includes("RecursionError")) {
+    return "A function seems to keep calling itself. Check its stopping condition.";
+  }
+
+  if (error.includes("Too much output")) {
+    return "Your program printed too much. Check whether a loop runs forever or prints more often than intended.";
+  }
+
+  return "Read the error below, compare your code with the tiny lesson, and try one small change.";
+}
+
+function addTestCard(test, result, index, passed) {
+  const details = document.createElement("details");
+  details.className = `test-card ${passed ? "good" : "bad"}`;
+  details.open = !passed;
+
+  const summary = document.createElement("summary");
+  const name = document.createElement("span");
+  const status = document.createElement("span");
+
+  name.textContent = `${passed ? "✓" : "○"} Test ${index + 1}`;
+  status.textContent = passed ? "Passed" : result.error ? "Python error" : "Try again";
+  summary.append(name, status);
+
+  const grid = document.createElement("div");
+  grid.className = "test-detail";
+
+  function cell(label, value, className = "") {
+    const wrapper = document.createElement("div");
+    wrapper.className = className;
+
+    const small = document.createElement("small");
+    small.textContent = label;
+
+    const pre = document.createElement("pre");
+    pre.textContent = value;
+
+    wrapper.append(small, pre);
+    return wrapper;
+  }
+
+  grid.appendChild(cell(
+    test.after ? "Game test" : "Input",
+    test.after || (test.inputs.length ? test.inputs.join("\n") : "(no input)"),
+    "test-input"
+  ));
+
+  grid.appendChild(cell("Expected output", test.expected));
+  grid.appendChild(cell("Your output", result.output || "(nothing printed)"));
+
+  if (result.error) {
+    grid.appendChild(cell("Error", result.error, "test-input error-output"));
+  }
+
+  if (result.stderr) {
+    grid.appendChild(cell("Diagnostic output", result.stderr, "test-input"));
+  }
+
+  details.append(summary, grid);
+  $("output").appendChild(details);
+}
+
+function processResults(run, results) {
+  const challenge = CHALLENGES[run.index];
+
+  if (!Array.isArray(results) || results.length !== challenge.tests.length) {
+    showMessage(
+      "Something interrupted the test run.",
+      "Your draft is safe. Try running the program again.",
+      false
+    );
+    syncControls();
+    renderMap();
+    return;
+  }
+
+  const passes = results.map((result, index) =>
+    !result.error &&
+    normalizeOutput(result.output) ===
+      normalizeOutput(challenge.tests[index].expected)
+  );
+
+  const passedCount = passes.filter(Boolean).length;
+  const allPassed = passedCount === challenge.tests.length;
+
+  $("testCount").textContent =
+    `${passedCount} / ${challenge.tests.length} passed`;
+
+  if (allPassed) {
+    const attempts = state.attempts[run.index] || 1;
+    const hints = state.hints[run.index] || 0;
+
+    // Three stars: no hints, at most two runs.
+    // Two stars: at most one hint and five runs.
+    // One star: every successful completion earns at least one.
+    const earnedStars =
+      hints === 0 && attempts <= 2 ? 3 :
+      hints <= 1 && attempts <= 5 ? 2 : 1;
+
+    const beforeXP = totalXP();
+    const previousStars = state.completed[run.index]?.stars || 0;
+
+    state.completed[run.index] = {
+      stars: Math.max(previousStars, earnedStars)
+    };
+
+    if (!run.wasCompleted) {
+      state.streak++;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+    }
+
+    const gainedXP = totalXP() - beforeXP;
+    const starText = "★".repeat(state.completed[run.index].stars);
+    let note = `${starText} · `;
+
+    if (gainedXP > 0) {
+      note += `+${gainedXP} XP. `;
+    } else {
+      note += "Great practice! ";
+    }
+
+    if (run.index === CHALLENGES.length - 1) {
+      note += "You completed the Python Path. Open your results below!";
+    } else if (!run.wasCompleted && (run.index + 1) % 5 === 0) {
+      note += `New world unlocked: ${WORLDS[challenge.world + 1].name}!`;
+    } else {
+      note += "Every test passed. You're ready for the next challenge.";
+    }
+
+    showMessage(
+      run.wasCompleted ? "Nicely done — you still have it!" : "You made it work! 🎉",
+      note,
+      true
+    );
+
+    if (!run.wasCompleted || earnedStars > previousStars) confetti();
+    playTone(true);
+
+  } else {
+    state.streak = 0;
+
+    const firstError = results.find(result => result.error)?.error;
+
+    showMessage(
+      passedCount ? "You're getting closer." : "Not quite yet — and that's okay.",
+      firstError
+        ? friendlyError(firstError)
+        : "Compare expected output with your output below. Check spelling, capitalization, conditions, and where your print() statements are placed.",
+      false
+    );
+
+    playTone(false);
+  }
+
+  challenge.tests.forEach((test, index) => {
+    addTestCard(test, results[index], index, passes[index]);
+  });
+
+  save();
+  renderStats();
+  renderMap();
+  syncControls();
+}
+
+/* =========================
+   DIALOGS, BADGES & RESULTS
+========================= */
+function openDialog(title, html, actions = []) {
+  $("dialogTitle").textContent = title;
+
+  // Only developer-authored static markup is passed here.
+  // Student code and Python output always use textContent.
+  $("dialogBody").innerHTML = html;
+  $("dialogActions").replaceChildren();
+
+  actions.forEach(action => {
+    const button = document.createElement("button");
+    button.textContent = action.label;
+    button.className = action.className || "";
+
+    button.addEventListener("click", () => {
+      $("modal").close();
+      action.onClick?.();
+    });
+
+    $("dialogActions").appendChild(button);
+  });
+
+  if (!$("modal").open) $("modal").showModal();
+}
+
+function showHelp(firstVisit = false) {
+  openDialog(
+    firstVisit ? "Your first line is a level up. 🐍" : "How Python Quest works",
+    `
+      <p>You don't need to know Python already. You only need to be
+      willing to try.</p>
+      <ul>
+        <li><strong>Read the mission.</strong> Each challenge teaches one small idea.</li>
+        <li><strong>Write real Python.</strong> Edit the starter code in main.py.</li>
+        <li><strong>Run your code.</strong> The game supplies test inputs automatically.</li>
+        <li><strong>Learn from the result.</strong> Errors are clues, not failures.</li>
+        <li><strong>Unlock the path.</strong> Pass all tests to open the next challenge.</li>
+      </ul>
+      <p><strong>Star guide</strong><br>
+      ★★★ No hints and a pass within 2 runs.<br>
+      ★★ At most 1 hint and a pass within 5 runs.<br>
+      ★ A successful solution, however many tries it takes.</p>
+      <p>Hints and attempts are remembered. Replays do not remove earned
+      stars or award duplicate completion XP.</p>
+      <p><strong>Shortcuts:</strong> Ctrl/⌘ + Enter to run, Tab for four spaces,
+      and Escape to pause or resume.</p>
+      <p>Input prompts are ignored during grading. Function challenges
+      are called by the game. Tests check behavior; they do not enforce
+      a particular coding style.</p>
+    `,
+    [{
+      label: firstVisit ? "Let's write some Python →" : "Got it →",
+      className: "primary",
+      onClick() {
+        state.welcomed = true;
+        save();
+        $("code").focus();
+      }
+    }]
+  );
+}
+
+function showBadges() {
+  const count = completedCount();
+
+  const badges = [
+    ["🌱", "First Line", "Complete your first challenge.", count >= 1],
+    ["🌿", "First Steps", "Finish the first world.", count >= 5],
+    ["🧩", "Logic Learner", "Finish the second world.", count >= 10],
+    ["🚀", "Python Builder", "Complete all 15 challenges.", count === 15],
+    ["🔥", "On a Roll", "Clear 3 new challenges without a failed run.", state.bestStreak >= 3],
+    ["⭐", "Star Collector", "Earn at least 30 mastery stars.", totalStars() >= 30]
+  ];
+
+  const html = `
+    <p>Little milestones. Real progress.</p>
+    <div class="badge-grid">
+      ${badges.map(([icon, name, description, earned]) => `
+        <div class="badge ${earned ? "" : "locked"}">
+          <div class="badge-icon">${icon}</div>
+          <strong>${name}</strong>
+          <small>${description}</small>
+          <small>${earned ? "✓ Earned" : "Not yet — keep going"}</small>
+        </div>
+      `).join("")}
+    </div>
+  `;
+
+  openDialog("Your learning badges", html, [{
+    label: "Keep learning →",
+    className: "primary"
+  }]);
+}
+
+function showResults() {
+  const totalTime = Object.values(state.times)
+    .reduce((sum, time) => sum + time, 0);
+
+  const totalRuns = Object.values(state.attempts)
+    .reduce((sum, attempts) => sum + attempts, 0);
+
+  openDialog(
+    "Look what you built. 🎉",
+    `
+      <div class="result-score">
+        <div class="big">★ ${totalStars()} / 45</div>
+        <strong>${completedCount()} of 15 challenges completed</strong>
+        <span>${totalXP()} XP earned</span>
+      </div>
+
+      <p>You practiced <strong>variables, input, arithmetic, decisions,
+      loops, lists, dictionaries, strings, and functions.</strong></p>
+
+      <ul>
+        <li>Active practice time: <strong>${formatTime(totalTime)}</strong></li>
+        <li>Code runs: <strong>${totalRuns}</strong></li>
+        <li>Best clear streak: <strong>${state.bestStreak}</strong></li>
+        <li>Learning level: <strong>${Math.floor(totalXP() / 300) + 1}</strong></li>
+      </ul>
+
+      <p>Your next mission outside this game: build a tiny calculator,
+      a quiz, or a study timer using what you learned.</p>
+
+      <p>Want more practice? Revisit any unlocked challenge. Your earned
+      progress stays safe.</p>
+    `,
+    [
+      { label: "View badges", onClick: showBadges },
+      {
+        label: "Practice from the beginning",
+        className: "primary",
+        onClick: () => selectChallenge(0)
+      }
+    ]
+  );
+}
+
+function showSettings() {
+  openDialog(
+    "A space to learn your way",
+    `
+      <p><strong>Theme:</strong> ${state.theme === "dark" ? "Dark" : "Light"}.
+      Use the sun/moon button to switch.</p>
+
+      <p><strong>Sound:</strong> ${state.sound ? "On" : "Off"}.
+      Short, gentle sounds mark test results. There is no background music.</p>
+
+      <p><strong>Practice timer:</strong> Counts active time while this tab
+      is visible. It stops during breaks and dialogs.
+      It does not affect stars.</p>
+
+      <p><strong>Progress:</strong> Saved in this browser's local storage.
+      Clearing browser data or changing devices will not carry your save over.</p>
+
+      <p><strong>Privacy:</strong> Student code is executed locally.
+      The Python engine is downloaded from a public CDN.</p>
+    `,
+    [
+      {
+        label: "Reset all progress",
+        className: "danger",
+        onClick: confirmResetProgress
+      },
+      { label: "Back to learning", className: "primary" }
+    ]
+  );
+}
+
+function confirmResetProgress() {
+  if (busy) {
+    toast("Wait until the current code run finishes.");
+    return;
+  }
+
+  openDialog(
+    "Start a fresh adventure?",
+    "<p>This deletes all saved code, stars, challenge progress, and practice statistics on this browser. This cannot be undone.</p>",
+    [
+      { label: "Keep my progress" },
+      {
+        label: "Yes, start fresh",
+        className: "danger",
+        onClick() {
+          const preferences = {
+            theme: state.theme,
+            sound: state.sound,
+            welcomed: true
+          };
+
+          state = Object.assign(freshState(), preferences);
+          paused = false;
+          save();
+          renderChallenge();
+          toast("A fresh path is ready. You've got this.");
+        }
+      }
+    ]
+  );
+}
+
+/* =========================
+   EVENTS & KEYBOARD CONTROLS
+========================= */
+$("code").addEventListener("input", storeDraft);
+
+$("code").addEventListener("scroll", () => {
+  $("lineNumbers").scrollTop = $("code").scrollTop;
+});
+
+if ("ResizeObserver" in window) {
+  new ResizeObserver(lineNumbers).observe($("code"));
+}
+
+$("code").addEventListener("keydown", event => {
+  const editor = $("code");
+
+  if (event.key === "Tab") {
+    event.preventDefault();
+
+    const start = editor.selectionStart;
+    const end = editor.selectionEnd;
+
+    if (event.shiftKey) {
+      const lineStart = editor.value.lastIndexOf("\n", start - 1) + 1;
+      const match = editor.value.slice(lineStart).match(/^ {1,4}/);
+
+      if (match && start >= lineStart + match[0].length) {
+        editor.setRangeText("", lineStart, lineStart + match[0].length, "preserve");
+      }
+    } else {
+      editor.setRangeText("    ", start, end, "end");
+    }
+
+    storeDraft();
+  }
+
+  if (event.key === "Enter" && !event.ctrlKey && !event.metaKey) {
+    event.preventDefault();
+
+    const start = editor.selectionStart;
+    const before = editor.value.slice(0, start);
+    const currentLine = before.slice(before.lastIndexOf("\n") + 1);
+    const indentation = currentLine.match(/^\s*/)[0];
+    const extra = currentLine.trimEnd().endsWith(":") ? "    " : "";
+
+    editor.setRangeText(
+      "\n" + indentation + extra,
+      start,
+      editor.selectionEnd,
+      "end"
+    );
+
+    storeDraft();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if ($("modal").open) return;
+
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    event.preventDefault();
+    runCode();
+  }
+
+  if (event.key === "Escape" && !busy) {
+    event.preventDefault();
+    setPaused(!paused);
+  }
+});
+
+$("runButton").addEventListener("click", runCode);
+$("pauseButton").addEventListener("click", () => setPaused(true));
+$("resumeButton").addEventListener("click", () => setPaused(false));
+
+$("hintButton").addEventListener("click", () => {
+  if (busy || paused) return;
+
+  state.hints[state.current] =
+    Math.min((state.hints[state.current] || 0) + 1, 2);
+
+  renderHints();
+  save();
+});
+
+$("resetCodeButton").addEventListener("click", () => {
+  if (busy || paused) return;
+
+  openDialog(
+    "Restore the starter code?",
+    "<p>This replaces your current draft for this challenge. Earned stars, hints used, and run counts will stay unchanged.</p>",
+    [
+      { label: "Keep my code" },
+      {
+        label: "Restore starter",
+        className: "primary",
+        onClick() {
+          $("code").value = CHALLENGES[state.current].starter;
+          storeDraft();
+          idleOutput();
+          $("code").focus();
+        }
+      }
+    ]
+  );
+});
+
+$("nextButton").addEventListener("click", () => {
+  if (!state.completed[state.current] || busy || paused) return;
+
+  if (state.current === CHALLENGES.length - 1) {
+    showResults();
+  } else {
+    selectChallenge(state.current + 1);
+  }
+});
+
+$("themeButton").addEventListener("click", () => {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  applyPreferences();
+  save();
+});
+
+$("soundButton").addEventListener("click", () => {
+  state.sound = !state.sound;
+  applyPreferences();
+  prepareAudio();
+  if (state.sound) playTone(true);
+  save();
+});
+
+$("helpButton").addEventListener("click", () => showHelp(false));
+$("badgesButton").addEventListener("click", showBadges);
+$("settingsButton").addEventListener("click", showSettings);
+$("closeDialog").addEventListener("click", () => $("modal").close());
+
+$("engineStatus").addEventListener("click", () => {
+  if (engineFailed && !busy) {
+    showMessage(
+      "Downloading the Python engine…",
+      "The first load can take a moment. Keep your internet connection on.",
+      true
+    );
+    bootEngine();
+  } else if (engineReady) {
+    toast("Real Python is ready. Your programs run locally in this browser.");
+  } else {
+    toast("Python is downloading. The first load may take a little while.");
+  }
+});
+
+$("modal").addEventListener("close", () => {
+  if (!state.welcomed) {
+    state.welcomed = true;
+    save();
+  }
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) save();
+});
+
+window.addEventListener("pagehide", save);
+
+/* A practice timer, not a deadline.
+   Hidden tabs, dialogs, pauses, and engine downloads do not count. */
+setInterval(() => {
+  if (paused || document.hidden || $("modal").open || !engineReady) return;
+
+  state.times[state.current] = (state.times[state.current] || 0) + 1;
+  $("timer").textContent = formatTime(state.times[state.current]);
+
+  if (state.times[state.current] % 10 === 0) save();
+}, 1000);
+
+/* =========================
+   START
+========================= */
+applyPreferences();
+renderChallenge();
+
+if (window.innerWidth <= 760) {
+  $("mapDetails").open = false;
+}
+
+bootEngine();
+
+if (!state.welcomed) {
+  setTimeout(() => showHelp(true), 250);
+}
+</script>
+</body>
+</html>

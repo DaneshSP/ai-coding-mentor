@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171222">
+<title>Potion Lab — Python Academy</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #171222;
+  --panel: #241c32;
+  --panel2: #30263f;
+  --line: #493955;
+  --text: #fff4e6;
+  --muted: #bdabc8;
+  --mint: #a9edc6;
+  --gold: #ffcf85;
+  --purple: #c2a1ff;
+  --pink: #ffa7be;
+  --potion: #a9edc6;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 15% 20%, #7540a325, transparent 40%),
+    radial-gradient(circle at 90% 80%, #386b5320, transparent 40%),
+    var(--bg);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+button, textarea { font: inherit; }
+button {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+  padding: 10px 15px;
+  border-radius: 12px;
+  font-weight: 750;
+  transition: transform .15s, border-color .15s;
+}
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+}
+button:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+button.primary {
+  background: var(--mint);
+  color: #17382a;
+  border-color: var(--mint);
+}
+button.small { padding: 7px 10px; font-size: 12px; }
+button.ghost { background: transparent; }
+h1, h2, h3, p { margin-top: 0; }
+.hidden { display: none !important; }
+.app { max-width: 1320px; margin: auto; padding: 24px; }
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 28px;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-logo {
+  display: grid;
+  place-items: center;
+  width: 49px;
+  height: 49px;
+  font-size: 29px;
+  border: 1px solid #a9edc660;
+  background: #a9edc614;
+  border-radius: 15px;
+  transform: rotate(-7deg);
+}
+.brand strong { font-size: 22px; letter-spacing: -.8px; }
+.brand strong span { color: var(--mint); }
+.brand small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.header-tools { display: flex; align-items: center; gap: 8px; }
+.wallet {
+  background: #ffcf8510;
+  border: 1px solid #ffcf8540;
+  border-radius: 30px;
+  padding: 9px 14px;
+  color: var(--gold);
+  font-size: 13px;
+}
+.intro { margin-bottom: 23px; }
+.eyebrow {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.intro h1 {
+  font-size: clamp(28px, 4vw, 43px);
+  letter-spacing: -1.5px;
+  line-height: 1.15;
+  margin-bottom: 9px;
+}
+.intro p { color: var(--muted); font-size: 13px; margin: 0; }
+
+.recipe-shelf {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin-bottom: 23px;
+}
+.recipe {
+  background: var(--panel);
+  padding: 14px 9px;
+  text-align: center;
+  position: relative;
+}
+.recipe.active { border-color: var(--mint); background: #a9edc60b; }
+.recipe.done::after {
+  content: "✓";
+  position: absolute;
+  right: 9px;
+  top: 6px;
+  color: var(--mint);
+  font-size: 11px;
+}
+.recipe .emoji { display: block; font-size: 29px; margin-bottom: 5px; }
+.recipe strong { display: block; font-size: 11px; }
+.recipe small { color: var(--muted); font-size: 9px; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(280px, .85fr) minmax(0, 1.35fr);
+  gap: 22px;
+  align-items: start;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.shop { padding: 22px; }
+.shop-top { display: flex; justify-content: space-between; gap: 10px; }
+.shop h2 { font-size: 23px; letter-spacing: -.7px; margin-bottom: 8px; }
+.tag {
+  font-size: 10px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--purple);
+  white-space: nowrap;
+  height: max-content;
+}
+.customer { display: flex; gap: 12px; align-items: flex-start; margin: 15px 0; }
+.avatar {
+  background: var(--panel2);
+  width: 47px;
+  height: 47px;
+  flex-shrink: 0;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  font-size: 29px;
+}
+.customer strong { color: var(--gold); font-size: 12px; }
+.customer p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin: 4px 0 0;
+}
+
+.scene {
+  position: relative;
+  height: 226px;
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  border-radius: 15px;
+  background:
+    radial-gradient(ellipse at 50% 80%, #a9edc617, transparent 55%),
+    #181420;
+  border: 1px solid var(--line);
+  margin: 18px 0;
+}
+.scene::after {
+  content: "";
+  position: absolute;
+  bottom: 23px;
+  width: 100%;
+  height: 10px;
+  background: #6b4b45;
+  box-shadow: 0 8px 0 #3e2b2b;
+}
+.shelf {
+  position: absolute;
+  top: 17px;
+  left: 18px;
+  right: 18px;
+  display: flex;
+  justify-content: space-around;
+  border-bottom: 5px solid #58403f;
+  padding-bottom: 7px;
+  font-size: 29px;
+}
+.cauldron {
+  position: relative;
+  width: 144px;
+  height: 103px;
+  margin-bottom: 37px;
+  z-index: 2;
+  background: linear-gradient(110deg, #596373, #303542 50%, #1e222e);
+  border-radius: 25% 25% 44% 44%;
+  border: 3px solid #758091;
+  box-shadow: 0 10px 25px #0007;
+}
+.cauldron::before, .cauldron::after {
+  content: "";
+  position: absolute;
+  top: 20px;
+  width: 22px;
+  height: 27px;
+  border: 5px solid #667080;
+  border-radius: 50%;
+}
+.cauldron::before { left: -19px; }
+.cauldron::after { right: -19px; }
+.liquid {
+  position: absolute;
+  top: -7px;
+  left: 4px;
+  right: 4px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--potion);
+  border: 4px solid #8891a0;
+  box-shadow: 0 0 25px color-mix(in srgb, var(--potion), transparent 65%);
+  transition: background .5s;
+}
+.cauldron-mark {
+  position: absolute;
+  inset: 26px 0 0;
+  text-align: center;
+  font-size: 37px;
+  color: var(--gold);
+}
+.bubble {
+  position: absolute;
+  bottom: 91px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--potion);
+  opacity: 0;
+  animation: bubble 2.5s infinite;
+}
+.bubble:nth-child(3) { left: 23px; animation-delay: .2s; }
+.bubble:nth-child(4) { left: 65px; animation-delay: 1s; width: 8px; height: 8px; }
+.bubble:nth-child(5) { left: 101px; animation-delay: 1.7s; }
+.brewing .cauldron { animation: wobble .35s infinite alternate; }
+.brewing .bubble { animation-duration: .7s; }
+.scene-label {
+  position: absolute;
+  bottom: 4px;
+  z-index: 3;
+  font-size: 9px;
+  color: #ebcfba;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+@keyframes bubble {
+  15% { opacity: .8; }
+  100% { transform: translateY(-68px) scale(.3); opacity: 0; }
+}
+@keyframes wobble { to { transform: rotate(2deg) translateY(-2px); } }
+
+.section-label {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 850;
+  text-transform: uppercase;
+  margin: 18px 0 8px;
+}
+.mission-text { font-size: 13px; color: var(--text); line-height: 1.8; white-space: pre-line; }
+.lesson {
+  background: #c2a1ff0b;
+  border: 1px solid #c2a1ff35;
+  border-radius: 12px;
+  padding: 13px;
+}
+.lesson strong { display: block; color: var(--purple); font-size: 11px; margin-bottom: 7px; }
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.8 Consolas, monospace;
+}
+.lesson pre { color: var(--muted); }
+.example {
+  background: #15131d;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 12px;
+  color: var(--mint);
+}
+
+.editor-head {
+  padding: 14px 17px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.file-name { font-size: 12px; color: var(--gold); }
+.engine { color: var(--muted); font-size: 10px; }
+.engine.ready { color: var(--mint); }
+.editor-wrap { display: flex; background: #14121d; }
+.numbers {
+  width: 42px;
+  flex-shrink: 0;
+  height: 300px;
+  padding: 20px 9px 20px 0;
+  text-align: right;
+  font: 13px/25px Consolas, monospace;
+  color: #786883;
+  overflow: hidden;
+  user-select: none;
+}
+textarea {
+  background: transparent;
+  color: #f4e7ff;
+  border: 0;
+  padding: 20px 15px 20px 3px;
+  width: 100%;
+  height: 300px;
+  resize: vertical;
+  min-height: 230px;
+  font: 13px/25px Consolas, monospace;
+  tab-size: 4;
+  white-space: pre;
+}
+textarea:focus-visible { outline-offset: -3px; }
+.editor-footer {
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+}
+.editor-footer small { color: var(--muted); font-size: 10px; }
+.editor-footer button { font-size: 12px; min-width: 145px; }
+
+.output-panel { margin-top: 17px; }
+.output-heading {
+  padding: 13px 17px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 750;
+}
+.output-heading span:last-child { color: var(--muted); font-size: 10px; }
+.output { padding: 17px; max-height: 370px; overflow: auto; min-height: 150px; }
+.output h3 { font-size: 15px; color: var(--gold); margin-bottom: 7px; }
+.output.success h3 { color: var(--mint); }
+.output p { color: var(--muted); font-size: 12px; line-height: 1.7; }
+.test {
+  background: #18131f;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px;
+  margin-top: 8px;
+}
+.test summary { cursor: pointer; font-size: 11px; color: var(--pink); }
+.test.pass summary { color: var(--mint); }
+.test small { display: block; color: var(--muted); margin-top: 10px; font-size: 10px; }
+.test pre { font-size: 11px; }
+.help-row, .next-row { display: flex; gap: 8px; margin-top: 12px; }
+.help-row button { flex: 1; font-size: 11px; }
+.next-row { align-items: center; justify-content: space-between; }
+.next-row small { font-size: 10px; color: var(--muted); }
+.next-row button { font-size: 12px; }
+.hint {
+  border: 1px solid #ffcf8540;
+  background: #ffcf8509;
+  border-radius: 12px;
+  padding: 13px;
+  margin-top: 11px;
+  font-size: 12px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  color: var(--gold);
+}
+footer { text-align: center; color: var(--muted); font-size: 10px; padding: 25px 0 5px; }
+dialog {
+  width: min(520px, calc(100% - 30px));
+  max-height: 88vh;
+  overflow: auto;
+  padding: 25px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+}
+dialog::backdrop { background: #090711cc; backdrop-filter: blur(7px); }
+.dialog-head { display: flex; justify-content: space-between; gap: 12px; }
+.dialog-head h2 { font-size: 24px; letter-spacing: -.7px; }
+.dialog-body { color: var(--muted); font-size: 13px; line-height: 1.8; }
+.dialog-body strong { color: var(--text); }
+.dialog-body li { margin-bottom: 9px; }
+.dialog-body pre { background: #14121d; padding: 14px; border-radius: 12px; color: var(--mint); }
+.dialog-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 8px; }
+.reward { text-align: center; font-size: 65px; margin: 10px 0; }
+
+@media (max-width: 850px) {
+  .layout { grid-template-columns: 1fr; }
+  .recipe-shelf { grid-template-columns: repeat(3, 1fr); }
+  .scene { height: 200px; }
+  .app { padding: 16px; }
+}
+@media (max-width: 480px) {
+  .wallet { font-size: 11px; padding: 8px; }
+  .brand strong { font-size: 18px; }
+  .brand small { font-size: 8px; letter-spacing: 1px; }
+  .brand-logo { width: 40px; height: 40px; }
+  .header-tools { gap: 5px; }
+  .editor-footer small { max-width: 110px; }
+  .shop { padding: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🧪</div>
+      <div>
+        <strong>potion<span>lab</span></strong>
+        <small>Python Academy</small>
+      </div>
+    </div>
+    <div class="header-tools">
+      <span class="wallet" id="wallet">🪙 0 coins</span>
+      <button class="small ghost" id="helpButton" aria-label="How to play">?</button>
+      <button class="small ghost" id="settingsButton" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <section class="intro">
+    <div class="eyebrow">Now hiring: curious beginners</div>
+    <h1>A little Python.<br>A whole lot of magic.</h1>
+    <p>Write real code, brew wonderful potions, and help your unusual customers.</p>
+  </section>
+
+  <nav id="recipeShelf" class="recipe-shelf" aria-label="Potion recipes"></nav>
+
+  <main class="layout">
+    <section class="panel shop" aria-labelledby="missionTitle">
+      <div class="eyebrow" id="missionNumber"></div>
+      <div class="shop-top">
+        <h2 id="missionTitle"></h2>
+        <span class="tag" id="missionMode"></span>
+      </div>
+
+      <div class="customer">
+        <div class="avatar" id="avatar" aria-hidden="true"></div>
+        <div>
+          <strong id="customerName"></strong>
+          <p id="customerMessage"></p>
+        </div>
+      </div>
+
+      <div class="scene" id="scene" aria-hidden="true">
+        <div class="shelf"><span>🍄</span><span>⚗️</span><span>🌿</span><span>🔮</span></div>
+        <div class="cauldron">
+          <div class="liquid"></div>
+          <div class="cauldron-mark">✦</div>
+          <i class="bubble"></i><i class="bubble"></i><i class="bubble"></i>
+        </div>
+        <div class="scene-label" id="sceneLabel">Waiting for a little Python</div>
+      </div>
+
+      <div class="section-label">Your recipe mission</div>
+      <p class="mission-text" id="missionText"></p>
+
+      <div class="lesson">
+        <strong>📖 Learn this little idea</strong>
+        <pre id="lessonText"></pre>
+      </div>
+
+      <div class="section-label">Example result</div>
+      <pre class="example" id="example"></pre>
+    </section>
+
+    <div>
+      <section class="panel" aria-label="Python code editor">
+        <div class="editor-head">
+          <span class="file-name">Py · potion_recipe.py</span>
+          <button class="small ghost engine" id="engineButton">◌ Loading Python…</button>
+        </div>
+
+        <div class="editor-wrap">
+          <div class="numbers" id="numbers" aria-hidden="true">1</div>
+          <textarea id="code" aria-label="Write your Python recipe"
+            spellcheck="false" autocapitalize="off" autocomplete="off"
+            autocorrect="off" wrap="off" maxlength="30000"></textarea>
+        </div>
+
+        <div class="editor-footer">
+          <small>Tab: indent<br>Ctrl / ⌘ + Enter: brew</small>
+          <button class="primary" id="runButton" disabled>🧪 Brew potion</button>
+        </div>
+      </section>
+
+      <section class="panel output-panel" aria-label="Python results">
+        <div class="output-heading">
+          <span>✦ Brewing journal</span>
+          <span id="testLabel">Ready for your recipe</span>
+        </div>
+        <div class="output" id="output" aria-live="polite"></div>
+      </section>
+
+      <div class="help-row">
+        <button class="ghost" id="hintButton">💡 Hint</button>
+        <button class="ghost" id="solutionButton">📖 Explain solution</button>
+        <button class="ghost" id="restoreButton">↺ Starter code</button>
+      </div>
+
+      <div class="hint hidden" id="hintBox"></div>
+
+      <div class="next-row">
+        <small id="saveLabel">Progress saves automatically.</small>
+        <button id="nextButton" disabled>Next customer →</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Real Python. Unlimited experiments. No penalties for learning.
+    Python downloads from a CDN; progress stays in this browser.
+  </footer>
+</div>
+
+<dialog id="modal" aria-labelledby="dialogTitle">
+  <div class="dialog-head">
+    <h2 id="dialogTitle"></h2>
+    <button class="small ghost" id="closeDialog" aria-label="Close dialog">✕</button>
+  </div>
+  <div class="dialog-body" id="dialogBody"></div>
+  <div class="dialog-actions" id="dialogActions"></div>
+</dialog>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const KEY = "potion-lab-python-v1";
+const test = (inputs, expected, after = "") => ({ inputs, expected, after });
+
+const MISSIONS = [
+  {
+    title: "The Wake-Up Potion",
+    icon: "☀️",
+    color: "#ffcf85",
+    mode: "Complete the code",
+    customer: "Milo the sleepy owl",
+    avatar: "🦉",
+    message: "My alarm clock gave up. Can you brew something that says Rise and shine!?",
+    task: 'Replace the ___ with the text "Rise and shine!".\nYour program must print that exact message.',
+    lesson: 'print() displays a message.\nText needs quotation marks.\n\nExample:\nprint("Good morning!")',
+    starter: '# Complete the message inside print().\nprint(___)\n',
+    hint: 'Replace ___ with "Rise and shine!" — including the quotation marks.',
+    solution: 'print("Rise and shine!")',
+    explanation: "The quoted words are a string. print() sends that string to the output. Python does not print the quotation marks.",
+    tests: [test([], "Rise and shine!")]
+  },
+  {
+    title: "The Moonberry Mix",
+    icon: "🫐",
+    color: "#c2a1ff",
+    mode: "Fix a bug",
+    customer: "Professor Bramble",
+    avatar: "🧙",
+    message: "My recipe says 8 moonberries and 4 leaves. Why does the total look like 84?",
+    task: "The ingredient counts are accidentally stored as text.\nChange them into numbers so the program prints their total: 12.",
+    lesson: '"8" is text. 8 is a number.\n\nText + text joins the pieces:\n"2" + "3" gives "23"\n\nNumber + number adds:\n2 + 3 gives 5',
+    starter: '# Fix the ingredient values.\nberries = "8"\nleaves = "4"\n\nprint(berries + leaves)\n',
+    hint: "Remove the quotation marks around 8 and 4. Keep the addition line.",
+    solution: 'berries = 8\nleaves = 4\n\nprint(berries + leaves)',
+    explanation: "Without quotation marks, both values are integers. The + operator adds integers instead of joining text.",
+    tests: [test([], "12")]
+  },
+  {
+    title: "The Name Charm",
+    icon: "✨",
+    color: "#ffa7be",
+    mode: "Write a line",
+    customer: "Luna the apprentice",
+    avatar: "🧝",
+    message: "Every potion bottle needs its owner's name. Can yours work for any customer?",
+    task: 'The game supplies a name through input().\nPrint a label in this format:\nPotion for Luna\n\nUse the name variable so other customers get the right label too.',
+    lesson: 'input() reads one line of text.\nAn f-string inserts a variable into text.\n\nExample:\npet = input()\nprint(f"Hello, {pet}")',
+    starter: '# The game supplies the customer name.\nname = input()\n\n# Print the bottle label below.\n',
+    hint: 'Use an f-string: print(f"Potion for {name}")',
+    solution: 'name = input()\nprint(f"Potion for {name}")',
+    explanation: "input() reads the test customer's name. Inside an f-string, {name} is replaced by the value in the name variable.",
+    tests: [
+      test(["Luna"], "Potion for Luna"),
+      test(["Milo"], "Potion for Milo"),
+      test(["Nova"], "Potion for Nova")
+    ]
+  },
+  {
+    title: "The Dragon Thermometer",
+    icon: "🔥",
+    color: "#ffae75",
+    mode: "Make a decision",
+    customer: "Ember the little dragon",
+    avatar: "🐲",
+    message: "My tea keeps melting the cup. Please tell me when it needs to cool down!",
+    task: 'Read a temperature.\nIf it is 80 or higher, print Cool it!\nOtherwise, print Ready!\n\nReplace both ___ parts in the starter code.',
+    lesson: 'int(input()) reads a whole number.\nif and else choose between actions.\n>= means "greater than or equal to".\n\nExample:\nif age >= 18:\n    print("Adult")\nelse:\n    print("Young")',
+    starter: 'temperature = int(input())\n\nif ___:\n    print("Cool it!")\nelse:\n    print(___)\n',
+    hint: 'The condition is temperature >= 80.\nThe second missing part is "Ready!".',
+    solution: 'temperature = int(input())\n\nif temperature >= 80:\n    print("Cool it!")\nelse:\n    print("Ready!")',
+    explanation: "Python checks the condition first. At 80 or above, it runs the first indented block. Otherwise, it runs the else block.",
+    tests: [
+      test(["90"], "Cool it!"),
+      test(["80"], "Cool it!"),
+      test(["79"], "Ready!"),
+      test(["20"], "Ready!")
+    ]
+  },
+  {
+    title: "The Stirring Spell",
+    icon: "🌀",
+    color: "#87d9ff",
+    mode: "Learn a loop",
+    customer: "Fern the forest fairy",
+    avatar: "🧚",
+    message: "This potion needs exactly the right number of stirs. Can Python do the counting?",
+    task: 'Read the number of stirs.\nPrint Stir! that many times, once per line.\n\nReplace ___ with the variable that stores the number.',
+    lesson: 'A for loop repeats an action.\nrange(3) makes a loop run 3 times.\n\nExample:\nfor step in range(3):\n    print("Mix")\n\nIndent the action inside the loop.',
+    starter: 'stirs = int(input())\n\nfor step in range(___):\n    print("Stir!")\n',
+    hint: "Use range(stirs). The variable stirs already contains the number of repetitions.",
+    solution: 'stirs = int(input())\n\nfor step in range(stirs):\n    print("Stir!")',
+    explanation: "range(stirs) supplies one loop step for each requested stir. The indented print() runs once on every step.",
+    tests: [
+      test(["3"], "Stir!\nStir!\nStir!"),
+      test(["1"], "Stir!"),
+      test(["5"], "Stir!\nStir!\nStir!\nStir!\nStir!")
+    ]
+  },
+  {
+    title: "The Healing Workshop",
+    icon: "💚",
+    color: "#a9edc6",
+    mode: "Build a function",
+    customer: "Captain Moss",
+    avatar: "🦊",
+    message: "My explorers need healing potions. Each herb restores 5 health points. Build us a reusable recipe!",
+    task: 'Write a function named heal(herbs).\nReturn the number of herbs multiplied by 5.\n\nReplace pass with your return statement.\nDo not use input() or call the function yourself; the game will test it.',
+    lesson: 'A function is a reusable piece of code.\nreturn sends a result back.\n* means multiplication.\n\nExample:\ndef double(number):\n    return number * 2',
+    starter: 'def heal(herbs):\n    # Return the total healing power.\n    pass\n',
+    hint: "Replace pass with return herbs * 5. Keep the four spaces before return.",
+    solution: 'def heal(herbs):\n    return herbs * 5',
+    explanation: "herbs is the function's input parameter. Each call multiplies that input by 5 and returns the result. return is different from print: it gives a value back to the caller.",
+    tests: [
+      test([], "15", "print(heal(3))"),
+      test([], "5", "print(heal(1))"),
+      test([], "0", "print(heal(0))"),
+      test([], "50", "print(heal(10))")
+    ]
+  }
+];
+
+function freshState() {
+  return { version: 1, current: 0, done: {}, drafts: {}, welcomed: false };
+}
+
+function loadState() {
+  const safe = freshState();
+
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (!raw || raw.version !== 1) return safe;
+
+    MISSIONS.forEach((_, index) => {
+      if (raw.done?.[index] === true) safe.done[index] = true;
+      if (typeof raw.drafts?.[index] === "string") {
+        safe.drafts[index] = raw.drafts[index].slice(0, 30000);
+      }
+    });
+
+    if (Number.isInteger(raw.current)) {
+      safe.current = Math.max(0, Math.min(MISSIONS.length - 1, raw.current));
+    }
+    safe.welcomed = raw.welcomed === true;
+  } catch {}
+
+  return safe;
+}
+
+let state = loadState();
+let worker = null;
+let engineReady = false;
+let engineFailed = false;
+let busy = false;
+let activeRun = null;
+let bootTimeout = null;
+let runTimeout = null;
+let saveTimeout = null;
+let runId = 0;
+
+function unlocked(index) {
+  for (let i = 0; i < index; i++) {
+    if (!state.done[i]) return false;
+  }
+  return true;
+}
+
+if (!unlocked(state.current)) state.current = 0;
+
+function save() {
+  clearTimeout(saveTimeout);
+
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    $("saveLabel").textContent = "✓ Saved on this device";
+  } catch {
+    $("saveLabel").textContent = "Storage unavailable — keep this tab open.";
+  }
+}
+
+function saveDraft() {
+  state.drafts[state.current] = $("code").value;
+  updateNumbers();
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(save, 300);
+}
+
+function updateNumbers() {
+  $("numbers").textContent = $("code").value.split("\n")
+    .map((_, i) => i + 1).join("\n");
+  $("numbers").style.height = $("code").clientHeight + "px";
+  $("numbers").scrollTop = $("code").scrollTop;
+}
+
+function message(title, text, success = false) {
+  $("output").className = "output" + (success ? " success" : "");
+  $("output").replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = text;
+
+  $("output").append(heading, paragraph);
+}
+
+function renderShelf() {
+  $("recipeShelf").replaceChildren();
+
+  MISSIONS.forEach((mission, index) => {
+    const button = document.createElement("button");
+    button.className = "recipe" +
+      (index === state.current ? " active" : "") +
+      (state.done[index] ? " done" : "");
+    button.disabled = busy || !unlocked(index);
+
+    const icon = document.createElement("span");
+    icon.className = "emoji";
+    icon.textContent = unlocked(index) ? mission.icon : "🔒";
+
+    const title = document.createElement("strong");
+    title.textContent = `Recipe ${index + 1}`;
+
+    const subtitle = document.createElement("small");
+    subtitle.textContent = state.done[index] ? "Mastered" : mission.mode;
+
+    button.append(icon, title, subtitle);
+    button.setAttribute("aria-label", mission.title);
+    if (index === state.current) button.setAttribute("aria-current", "step");
+
+    button.addEventListener("click", () => {
+      if (busy || !unlocked(index)) return;
+      state.drafts[state.current] = $("code").value;
+      state.current = index;
+      save();
+      renderMission();
+    });
+
+    $("recipeShelf").appendChild(button);
+  });
+
+  $("wallet").textContent = `🪙 ${Object.keys(state.done).length * 100} coins`;
+}
+
+function syncControls() {
+  $("runButton").disabled = busy || !engineReady;
+  $("runButton").textContent = busy ? "◌ Brewing…" : "🧪 Brew potion";
+  $("code").disabled = busy;
+  $("restoreButton").disabled = busy;
+  $("solutionButton").disabled = busy;
+  $("hintButton").disabled = busy;
+  $("nextButton").disabled = busy || !state.done[state.current];
+  $("nextButton").textContent = state.current === MISSIONS.length - 1
+    ? "View graduation 🎓"
+    : "Next customer →";
+  $("scene").classList.toggle("brewing", busy);
+}
+
+function renderMission() {
+  const mission = MISSIONS[state.current];
+  const example = mission.tests[0];
+
+  $("missionNumber").textContent = `APPRENTICE RECIPE ${state.current + 1} / 6`;
+  $("missionTitle").textContent = mission.title;
+  $("missionMode").textContent = mission.mode;
+  $("avatar").textContent = mission.avatar;
+  $("customerName").textContent = mission.customer;
+  $("customerMessage").textContent = mission.message;
+  $("missionText").textContent = mission.task;
+  $("lessonText").textContent = mission.lesson;
+  $("hintBox").classList.add("hidden");
+  $("hintBox").textContent = mission.hint;
+  $("hintButton").textContent = "💡 Hint";
+  $("code").value = state.drafts[state.current] ?? mission.starter;
+
+  $("example").textContent =
+    (example.after
+      ? `Game calls: ${example.after}`
+      : `Input: ${example.inputs.length ? example.inputs.join(", ") : "None"}`) +
+    "\nOutput:\n" + example.expected;
+
+  document.documentElement.style.setProperty("--potion", mission.color);
+  $("sceneLabel").textContent = state.done[state.current]
+    ? "Recipe mastered — experiment again!"
+    : "Waiting for a little Python";
+  $("testLabel").textContent = `${mission.tests.length} recipe checks`;
+
+  message(
+    state.done[state.current] ? "This recipe is already in your spellbook." : "Your customer is counting on you.",
+    "Read the tiny lesson, edit the Python recipe, and press Brew potion. The game supplies any test inputs automatically."
+  );
+
+  updateNumbers();
+  syncControls();
+  renderShelf();
+}
+
+/* Python runs in a separate worker so a loop cannot freeze the interface. */
+function pythonWorkerMain() {
+  let python;
+
+  self.onmessage = async event => {
+    const data = event.data;
+    if (data.type !== "run" || !python) return;
+
+    try {
+      python.globals.set("_pl_code", data.code);
+      python.globals.set("_pl_tests", JSON.stringify(data.tests));
+
+      const result = await python.runPythonAsync(`
+import io as _pl_io
+import json as _pl_json
+import contextlib as _pl_context
+import traceback as _pl_traceback
+
+class _PLCapture(_pl_io.StringIO):
+    def write(self, text):
+        if self.tell() + len(text) > 8000:
+            raise RuntimeError("Too much output. Check your loop.")
+        return super().write(text)
+
+def _pl_grade():
+    results = []
+
+    for case in _pl_json.loads(_pl_tests):
+        output = _PLCapture()
+        errors = _PLCapture()
+        values = iter(case.get("inputs", []))
+        problem = ""
+
+        def student_input(prompt=""):
+            try:
+                return next(values)
+            except StopIteration:
+                raise EOFError("This test has no more input lines.") from None
+
+        namespace = {
+            "__name__": "__main__",
+            "input": student_input
+        }
+
+        try:
+            with _pl_context.redirect_stdout(output), _pl_context.redirect_stderr(errors):
+                exec(compile(_pl_code, "<recipe>", "exec"), namespace, namespace)
+
+                if case.get("after"):
+                    exec(compile(case["after"], "<test>", "exec"), namespace, namespace)
+
+        except BaseException as error:
+            line = getattr(error, "lineno", None)
+
+            for frame in _pl_traceback.extract_tb(error.__traceback__):
+                if frame.filename == "<recipe>":
+                    line = frame.lineno
+
+            location = " on line " + str(line) if line else ""
+            problem = type(error).__name__ + location + ": " + str(error)
+
+        results.append({
+            "output": output.getvalue(),
+            "error": problem,
+            "stderr": errors.getvalue()
+        })
+
+    return _pl_json.dumps(results)
+
+_pl_grade()
+      `);
+
+      self.postMessage({
+        type: "result",
+        id: data.id,
+        results: JSON.parse(result)
+      });
+    } catch (error) {
+      self.postMessage({
+        type: "run-error",
+        id: data.id,
+        message: String(error)
+      });
+    }
+  };
+
+  (async () => {
+    try {
+      importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");
+      python = await loadPyodide({
+        indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"
+      });
+      self.postMessage({ type: "ready" });
+    } catch (error) {
+      self.postMessage({ type: "boot-error", message: String(error) });
+    }
+  })();
+}
+
+function engineFailure() {
+  clearTimeout(bootTimeout);
+  clearTimeout(runTimeout);
+  worker?.terminate();
+  worker = null;
+  engineReady = false;
+  engineFailed = true;
+  busy = false;
+  activeRun = null;
+
+  $("engineButton").textContent = "↻ Retry Python";
+  $("engineButton").className = "small ghost engine";
+  $("sceneLabel").textContent = "Python needs a connection";
+  $("testLabel").textContent = "Engine unavailable";
+
+  syncControls();
+  renderShelf();
+
+  message(
+    "The Python engine could not start.",
+    "Check your internet connection and click Retry Python. Some browser or school network settings may block the download."
+  );
+}
+
+function bootEngine() {
+  clearTimeout(bootTimeout);
+  clearTimeout(runTimeout);
+  worker?.terminate();
+
+  engineReady = false;
+  engineFailed = false;
+  $("engineButton").textContent = "◌ Loading Python…";
+  $("engineButton").className = "small ghost engine";
+  syncControls();
+
+  let url;
+
+  try {
+    url = URL.createObjectURL(new Blob(
+      [`(${pythonWorkerMain.toString()})()`],
+      { type: "application/javascript" }
+    ));
+
+    const instance = new Worker(url);
+    worker = instance;
+    URL.revokeObjectURL(url);
+
+    bootTimeout = setTimeout(() => {
+      if (worker === instance && !engineReady) engineFailure();
+    }, 90000);
+
+    instance.onmessage = event => {
+      if (worker !== instance) return;
+      const data = event.data;
+
+      if (data.type === "ready") {
+        clearTimeout(bootTimeout);
+        engineReady = true;
+        $("engineButton").textContent = "● Python ready";
+        $("engineButton").className = "small ghost engine ready";
+        syncControls();
+      } else if (data.type === "boot-error") {
+        engineFailure();
+      } else if (data.type === "result" && data.id === activeRun?.id) {
+        clearTimeout(runTimeout);
+        const run = activeRun;
+        activeRun = null;
+        busy = false;
+        processResults(run.index, data.results);
+      } else if (data.type === "run-error" && data.id === activeRun?.id) {
+        clearTimeout(runTimeout);
+        activeRun = null;
+        busy = false;
+        message(
+          "The brewing engine needs a restart.",
+          "Your code is saved. Python is reloading; try your recipe again when it is ready."
+        );
+        renderShelf();
+        bootEngine();
+      }
+    };
+
+    instance.onerror = event => {
+      if (worker !== instance) return;
+      event.preventDefault();
+      engineFailure();
+    };
+  } catch {
+    if (url) URL.revokeObjectURL(url);
+    engineFailure();
+  }
+}
+
+function normalize(text) {
+  return String(text).replace(/\r/g, "").split("\n")
+    .map(line => line.trimEnd()).join("\n").trim();
+}
+
+function friendlyError(error) {
+  if (error.includes("___")) {
+    return "There's still a ___ placeholder in the recipe. Replace it using the mission instructions.";
+  }
+  if (/IndentationError|TabError/.test(error)) {
+    return "Check indentation. Use four spaces inside if, else, for, and def blocks.";
+  }
+  if (error.includes("SyntaxError")) {
+    return "Look for a missing quote, closing parenthesis, or colon. Compare the highlighted idea in the lesson with your recipe.";
+  }
+  if (error.includes("NameError")) {
+    return "Python found a name it doesn't know. Check variable spelling, and put quotation marks around text.";
+  }
+  if (error.includes("TypeError")) {
+    return "Check whether you're mixing text and numbers. input() returns text; int() converts whole-number text into a number.";
+  }
+  if (error.includes("EOFError")) {
+    return "Your recipe asked for too many inputs. Use only the input() calls needed by the mission.";
+  }
+  return "Read the Python error below and try changing one small part of the recipe.";
+}
+
+function runCode() {
+  if (busy || !engineReady || $("modal").open) return;
+
+  if (!$("code").value.trim()) {
+    message("Your recipe needs some Python.", "Start with the lesson, or restore the starter code.");
+    $("code").focus();
+    return;
+  }
+
+  state.drafts[state.current] = $("code").value;
+  save();
+
+  activeRun = { id: ++runId, index: state.current };
+  busy = true;
+  syncControls();
+  renderShelf();
+
+  $("sceneLabel").textContent = "Mixing Python with possibility…";
+  $("testLabel").textContent = "Checking your recipe…";
+  message("Bubble, bubble…", "Testing your real Python with every customer example.");
+
+  try {
+    worker.postMessage({
+      type: "run",
+      id: activeRun.id,
+      code: $("code").value,
+      tests: MISSIONS[state.current].tests
+    });
+  } catch {
+    engineFailure();
+    return;
+  }
+
+  runTimeout = setTimeout(() => {
+    if (!busy) return;
+    busy = false;
+    activeRun = null;
+    $("sceneLabel").textContent = "Experiment stopped safely";
+    $("testLabel").textContent = "Run stopped";
+    message(
+      "This recipe kept brewing for too long.",
+      "It was stopped after 8 seconds. Check whether a loop repeats forever. Your code is saved, and Python is restarting."
+    );
+    renderShelf();
+    bootEngine();
+  }, 8000);
+}
+
+function addTestResult(testCase, result, index, passed) {
+  const details = document.createElement("details");
+  details.className = "test" + (passed ? " pass" : "");
+  details.open = !passed;
+
+  const summary = document.createElement("summary");
+  summary.textContent = `${passed ? "✓" : "○"} Recipe check ${index + 1} — ${passed ? "Passed" : "Needs a change"}`;
+  details.appendChild(summary);
+
+  function field(label, value) {
+    const small = document.createElement("small");
+    small.textContent = label;
+    const pre = document.createElement("pre");
+    pre.textContent = value;
+    details.append(small, pre);
+  }
+
+  field(
+    testCase.after ? "The game calls" : "Input",
+    testCase.after || testCase.inputs.join("\n") || "(no input)"
+  );
+  field("Expected output", testCase.expected);
+  field("Your output", result.output || "(nothing printed)");
+  if (result.error) field("Python error", result.error);
+  if (result.stderr) field("Diagnostic output", result.stderr);
+
+  $("output").appendChild(details);
+}
+
+function processResults(index, results) {
+  const mission = MISSIONS[index];
+
+  if (!Array.isArray(results) || results.length !== mission.tests.length) {
+    message("The recipe check was interrupted.", "Try brewing again. Your code is still saved.");
+    syncControls();
+    renderShelf();
+    return;
+  }
+
+  const passes = results.map((result, i) =>
+    !result.error && normalize(result.output) === normalize(mission.tests[i].expected)
+  );
+  const count = passes.filter(Boolean).length;
+  const success = count === mission.tests.length;
+  const firstSuccess = success && !state.done[index];
+
+  $("testLabel").textContent = `${count} / ${mission.tests.length} checks passed`;
+
+  if (success) {
+    state.done[index] = true;
+    $("sceneLabel").textContent = "A perfect potion!";
+    message(
+      firstSuccess ? "Potion complete! +100 coins ✨" : "Another wonderful batch!",
+      firstSuccess
+        ? `${mission.customer} loves your potion. Your next recipe is unlocked!`
+        : "Every check passed. Replaying is great practice; completion coins are awarded only once.",
+      true
+    );
+  } else {
+    $("sceneLabel").textContent = "A discovery, not a disaster";
+    const error = results.find(result => result.error)?.error;
+    message(
+      count ? "Your potion is getting closer." : "Not quite yet — that's how experiments work.",
+      error
+        ? friendlyError(error)
+        : "Compare your output with the expected result. Check the words, calculation, and whether you should print or return a value."
+    );
+  }
+
+  mission.tests.forEach((testCase, i) => {
+    addTestResult(testCase, results[i], i, passes[i]);
+  });
+
+  save();
+  syncControls();
+  renderShelf();
+
+  if (firstSuccess) showReward(index);
+}
+
+/* Dialogs only use application-authored text and validated numeric state. */
+function dialog(title, html, actions = []) {
+  $("dialogTitle").textContent = title;
+  $("dialogBody").innerHTML = html;
+  $("dialogActions").replaceChildren();
+
+  actions.forEach(action => {
+    const button = document.createElement("button");
+    button.textContent = action.label;
+    if (action.primary) button.className = "primary";
+    button.addEventListener("click", () => {
+      $("modal").close();
+      action.action?.();
+    });
+    $("dialogActions").appendChild(button);
+  });
+
+  if (!$("modal").open) $("modal").showModal();
+}
+
+function nextMission() {
+  if (busy || !state.done[state.current]) return;
+
+  if (state.current === MISSIONS.length - 1) {
+    showGraduation();
+    return;
+  }
+
+  state.drafts[state.current] = $("code").value;
+  state.current++;
+  save();
+  renderMission();
+}
+
+function showReward(index) {
+  const mission = MISSIONS[index];
+
+  dialog(
+    "Your customer is delighted!",
+    `<div class="reward">${mission.icon}</div>
+     <p style="text-align:center"><strong>${mission.title}</strong><br>
+     You wrote real Python and made it work.<br>
+     <strong>🪙 +100 coins</strong></p>
+     <p>Take a moment to look at your working code. Can you explain
+     what each line does?</p>`,
+    [
+      { label: "Review my code" },
+      {
+        label: index === MISSIONS.length - 1 ? "Graduate 🎓" : "Next customer →",
+        primary: true,
+        action: nextMission
+      }
+    ]
+  );
+}
+
+function showGraduation() {
+  const count = Object.keys(state.done).length;
+  dialog(
+    count === MISSIONS.length ? "Certified Python Potion Maker! 🎓" : "Your apprentice journal",
+    `<div class="reward">🧙‍♀️</div>
+     <p style="text-align:center"><strong>${count} / 6 recipes mastered</strong><br>
+     ${count * 100} coins earned</p>
+     <p>Your recipes introduced:</p>
+     <ul>
+       <li><strong>Strings and print()</strong> for displaying messages.</li>
+       <li><strong>Numbers and variables</strong> for calculations.</li>
+       <li><strong>input() and f-strings</strong> for personalized output.</li>
+       <li><strong>Conditions</strong> for making decisions.</li>
+       <li><strong>Loops</strong> for repeating actions.</li>
+       <li><strong>Functions</strong> for reusable code.</li>
+     </ul>
+     <p>Next experiment: write a function that calculates the price of
+     potions when each bottle costs 7 coins.</p>`,
+    [{ label: "Keep experimenting", primary: true }]
+  );
+}
+
+function showHelp() {
+  dialog(
+    "Welcome, apprentice! 🧪",
+    `<p>This is a game about <strong>writing real Python</strong>.
+     No experience is needed.</p>
+     <ol>
+       <li>Read your customer's request.</li>
+       <li>Study the short Python lesson.</li>
+       <li>Edit the starter recipe. Some missions need a missing piece;
+       others ask you to fix or write code.</li>
+       <li>Press <strong>Brew potion</strong>. The game runs Python and
+       supplies test inputs automatically.</li>
+       <li>Pass every check to earn 100 coins and unlock a recipe.</li>
+     </ol>
+     <p><strong>Hints and solutions are free.</strong> There are no lives
+     or penalties. Read the explanation, then try writing the solution yourself.</p>
+     <p>Use Tab for four spaces or Ctrl/⌘ + Enter to run.
+     Input prompts are omitted from grading. Tests check the output,
+     not a particular coding style.</p>
+     <p>Python downloads on the first load. Student recipes run in the
+     browser; progress is saved on this device.</p>`,
+    [{ label: "Let's brew! →", primary: true }]
+  );
+}
+
+$("code").addEventListener("input", saveDraft);
+$("code").addEventListener("scroll", () => {
+  $("numbers").scrollTop = $("code").scrollTop;
+});
+
+if ("ResizeObserver" in window) {
+  new ResizeObserver(updateNumbers).observe($("code"));
+}
+
+$("code").addEventListener("keydown", event => {
+  const editor = $("code");
+
+  if (event.key === "Tab") {
+    event.preventDefault();
+    const start = editor.selectionStart;
+
+    if (event.shiftKey) {
+      const lineStart = start === 0 ? 0 : editor.value.lastIndexOf("\n", start - 1) + 1;
+      const spaces = editor.value.slice(lineStart).match(/^ {1,4}/)?.[0].length || 0;
+      if (spaces) editor.setRangeText("", lineStart, lineStart + spaces, "preserve");
+    } else {
+      editor.setRangeText("    ", start, editor.selectionEnd, "end");
+    }
+
+    saveDraft();
+  }
+
+  if (event.key === "Enter" && !event.ctrlKey && !event.metaKey) {
+    event.preventDefault();
+    const before = editor.value.slice(0, editor.selectionStart);
+    const line = before.slice(before.lastIndexOf("\n") + 1);
+    const indent = line.match(/^ */)[0];
+    const extra = line.trimEnd().endsWith(":") ? "    " : "";
+
+    editor.setRangeText(
+      "\n" + indent + extra,
+      editor.selectionStart,
+      editor.selectionEnd,
+      "end"
+    );
+    saveDraft();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !$("modal").open) {
+    event.preventDefault();
+    runCode();
+  }
+});
+
+$("runButton").addEventListener("click", runCode);
+$("nextButton").addEventListener("click", nextMission);
+$("helpButton").addEventListener("click", showHelp);
+$("closeDialog").addEventListener("click", () => $("modal").close());
+
+$("hintButton").addEventListener("click", () => {
+  const hidden = $("hintBox").classList.toggle("hidden");
+  $("hintButton").textContent = hidden ? "💡 Hint" : "💡 Hide hint";
+});
+
+$("solutionButton").addEventListener("click", () => {
+  if (busy) return;
+  const mission = MISSIONS[state.current];
+
+  dialog(
+    "Understand the recipe",
+    `<p>Read this solution slowly. Then close the window and try writing
+     it yourself.</p><pre id="solutionCode"></pre><p id="solutionExplanation"></p>`,
+    [{ label: "I'll try it myself", primary: true }]
+  );
+
+  $("solutionCode").textContent = mission.solution;
+  $("solutionExplanation").textContent = mission.explanation;
+});
+
+$("restoreButton").addEventListener("click", () => {
+  if (busy) return;
+  dialog(
+    "Restore the starter recipe?",
+    "<p>Your current code for this recipe will be replaced. Coins and completed recipes stay safe.</p>",
+    [
+      { label: "Keep my code" },
+      {
+        label: "Restore",
+        primary: true,
+        action() {
+          $("code").value = MISSIONS[state.current].starter;
+          saveDraft();
+          $("code").focus();
+        }
+      }
+    ]
+  );
+});
+
+$("settingsButton").addEventListener("click", () => {
+  dialog(
+    "Your potion workshop",
+    `<p><strong>Saved locally:</strong> Your recipes and coins are stored in
+     this browser. Clearing browser data can remove them.</p>
+     <p><strong>Python engine:</strong> Pyodide is downloaded from a public CDN.
+     The game does not upload your code for grading.</p>
+     <p><strong>Learning comes first:</strong> Hints, solutions, and retries
+     never reduce your rewards.</p>`,
+    [
+      { label: "My journal", action: showGraduation },
+      {
+        label: "Reset progress",
+        action() {
+          if (busy) {
+            message("Wait for this brew to finish.", "Then open Settings to reset your progress.");
+            return;
+          }
+
+          dialog(
+            "Start a new apprenticeship?",
+            "<p>This deletes your saved code, coins, and recipe progress in this browser. It cannot be undone.</p>",
+            [
+              { label: "Cancel" },
+              {
+                label: "Start fresh",
+                action() {
+                  state = freshState();
+                  state.welcomed = true;
+                  save();
+                  renderMission();
+                }
+              }
+            ]
+          );
+        }
+      }
+    ]
+  );
+});
+
+$("engineButton").addEventListener("click", () => {
+  if (engineFailed && !busy) bootEngine();
+});
+
+$("modal").addEventListener("close", () => {
+  state.welcomed = true;
+  save();
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) save();
+});
+window.addEventListener("pagehide", save);
+
+renderMission();
+bootEngine();
+if (!state.welcomed) showHelp();
+</script>
+</body>
+</html>

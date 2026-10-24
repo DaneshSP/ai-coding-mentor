@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Problems - AI Coding Mentor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            color: white;
+            padding: 30px 50px;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        .logo { font-size: 20px; font-weight: 700; color: #4CAF50; }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+        .nav-links a:hover { opacity: 1; }
+        h1 { font-size: 24px; margin-bottom: 5px; }
+        .subtext { color: #aaa; font-size: 14px; margin-bottom: 30px; }
+        .list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .problem-card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            transition: 0.2s;
+        }
+        .problem-card:hover { background: rgba(255,255,255,0.1); }
+        .problem-title { font-size: 16px; font-weight: 600; }
+        .badge {
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .Easy { background: rgba(76,175,80,0.2); color: #4CAF50; }
+        .Medium { background: rgba(255,193,7,0.2); color: #ffc107; }
+        .Hard { background: rgba(244,67,54,0.2); color: #f44336; }
+    </style>
+
+    <script>
+        function confirmLogout() {
+            if (confirm("Are you sure you want to logout?")) {
+                window.location.href = "/logout";
+            }
+            return false;
+        }
+    </script>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">⚡ AI Coding Mentor</div>
+        <div class="nav-links" style="display:flex; gap:8px;">
+            <a href="/dashboard" style="color:#94A3B8; text-decoration:none; font-size:13.5px; font-weight:500; padding:9px 16px; border-radius:8px; display:flex; align-items:center; gap:7px; border:1px solid #1E293B;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard
+            </a>
+            <a href="/" style="color:#94A3B8; text-decoration:none; font-size:13.5px; font-weight:500; padding:9px 16px; border-radius:8px; display:flex; align-items:center; gap:7px; border:1px solid #1E293B;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>AI Mentor
+            </a>
+            <a href="/progress" style="color:#94A3B8; text-decoration:none; font-size:13.5px; font-weight:500; padding:9px 16px; border-radius:8px; display:flex; align-items:center; gap:7px; border:1px solid #1E293B;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Progress
+            </a>
+            <a href="/courses" style="color:#94A3B8; text-decoration:none; font-size:13.5px; font-weight:500; padding:9px 16px; border-radius:8px; display:flex; align-items:center; gap:7px; border:1px solid #1E293B;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Courses
+            </a>
+            <a href="/certifications" style="color:#94A3B8; text-decoration:none; font-size:13.5px; font-weight:500; padding:9px 16px; border-radius:8px; display:flex; align-items:center; gap:7px; border:1px solid #1E293B;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg>Certifications
+            </a>
+            <a href="/profile" style="color:#94A3B8; text-decoration:none; font-size:13.5px; font-weight:500; padding:9px 16px; border-radius:8px; display:flex; align-items:center; gap:7px; border:1px solid #1E293B; background:rgba(99,102,241,0.12); border-color:rgba(99,102,241,0.3);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile
+            </a>
+            <a href="#" onclick="return confirmLogout()" class="logout-link"><span class="nav-icon">🚪</span>Logout</a>
+        </div>
+    </div>
+
+    <h1>Practice Problems</h1>
+    <p class="subtext">Pick a problem below and start solving.</p>
+
+    <div class="list">
+        {% for problem in problems %}
+        <a href="/problems/{{ problem.id }}" class="problem-card">
+            <span class="problem-title">
+                {% if problem.id in solved_ids %}✅{% endif %} {{ problem.title }}
+            </span>
+            <span class="badge {{ problem.difficulty }}">{{ problem.difficulty }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</body>
+</html>

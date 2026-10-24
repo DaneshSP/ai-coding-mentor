@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Coding Mentor - Courses</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: "Inter", sans-serif; background: #070A0F; color: #F8FAFC; min-height: 100vh; }
+        a { color: inherit; text-decoration: none; }
+        button { font-family: inherit; cursor: pointer; }
+
+        .navbar { min-height: 74px; padding: 0 60px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #1E293B; background: #070A0F; position: sticky; top: 0; z-index: 1000; }
+        .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; white-space: nowrap; }
+        .logo { width: 54px; height: 54px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: linear-gradient(135deg, #3B82F6, #8B5CF6); color: white; font-size: 13px; font-weight: 900; }
+        .nav-links { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
+        .nav-links a { padding: 13px 18px; border: 1px solid #1E293B; border-radius: 10px; color: #94A3B8; font-size: 13px; font-weight: 600; transition: .2s; }
+        .nav-links a:hover { color: #F8FAFC; background: #0F172A; border-color: #334155; }
+
+        .container { width: min(1320px, 92%); margin: auto; padding: 40px 0 80px; }
+
+        .page-header { margin-bottom: 30px; }
+        .badge { display: inline-flex; padding: 7px 14px; margin-bottom: 14px; border-radius: 30px; background: rgba(99,102,241,.10); border: 1px solid rgba(99,102,241,.30); color: #A5B4FC; font-size: 10px; font-weight: 800; letter-spacing: .10em; }
+        .page-header h1 { font-size: 31px; font-weight: 800; margin-bottom: 9px; }
+        .page-header p { max-width: 800px; color: #64748B; font-size: 14px; line-height: 1.7; }
+
+        .course-list { display: flex; flex-direction: column; gap: 13px; }
+        .course-card { overflow: hidden; background: #0B0F16; border: 1px solid #1E293B; border-radius: 17px; transition: .25s; }
+        .course-card:hover { border-color: #334155; transform: translateY(-2px); }
+
+        .course-header { width: 100%; min-height: 145px; display: flex; align-items: center; gap: 20px; padding: 22px 28px; border: none; background: transparent; color: #F8FAFC; text-align: left; }
+        .course-header:hover { background: rgba(255,255,255,.015); }
+        .course-number { width: 68px; height: 68px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 15px; background: linear-gradient(135deg, rgba(59,130,246,.10), rgba(139,92,246,.12)); border: 1px solid rgba(99,102,241,.35); color: #A5B4FC; font-size: 17px; font-weight: 800; }
+        .course-info { flex: 1; min-width: 0; }
+        .course-title { font-size: 19px; font-weight: 800; margin-bottom: 7px; }
+        .course-description { color: #64748B; font-size: 14px; line-height: 1.6; max-width: 850px; }
+        .course-count { color: #64748B; font-size: 12px; font-weight: 700; margin-top: 9px; display: inline-flex; align-items: center; gap: 5px; }
+        .course-count::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #6366F1; box-shadow: 0 0 10px rgba(99,102,241,.55); }
+
+        .course-arrow { width: 54px; height: 54px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: rgba(99,102,241,.09); color: #A5B4FC; font-size: 25px; transition: .25s; }
+
+        .course-completed-check { width: 54px; height: 54px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(34,197,94,.12); border: 2px solid rgba(34,197,94,.45); color: #4ADE80; font-size: 28px; font-weight: 900; box-shadow: 0 0 25px rgba(34,197,94,.12); }
+
+        @media (max-width: 1000px) {
+            .navbar { padding: 16px 25px; flex-direction: column; align-items: flex-start; }
+            .nav-links { justify-content: flex-start; }
+        }
+        @media (max-width: 650px) {
+            .container { width: 94%; padding-top: 25px; }
+            .page-header h1 { font-size: 25px; }
+            .course-header { min-height: 120px; padding: 18px; }
+            .course-number { width: 48px; height: 48px; }
+            .course-title { font-size: 15px; }
+            .course-description { font-size: 12px; }
+            .course-arrow, .course-completed-check { width: 43px; height: 43px; }
+        }
+    </style>
+    <script>
+        function confirmLogout() {
+            if (confirm("Are you sure you want to logout?")) {
+                window.location.href = "/logout";
+            }
+            return false;
+        }
+    </script>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="brand">
+        <div class="logo">{AI}</div>
+        AI Coding Mentor
+    </div>
+        <div class="nav-links">
+            <a href="/dashboard"><span class="nav-icon">📊</span>Dashboard</a>
+            <a href="/problems"><span class="nav-icon">📝</span>Problems</a>
+            <a href="/"><span class="nav-icon">🤖</span>AI Mentor</a>
+            <a href="/courses"><span class="nav-icon">📚</span>Courses</a>
+            <a href="/certifications"><span class="nav-icon">🏆</span>Certifications</a>
+            <a href="/progress"><span class="nav-icon">📈</span>Progress</a>
+            <a href="/profile"><span class="nav-icon">👤</span>Profile</a>
+            <a href="#" onclick="return confirmLogout()" class="logout-link"><span class="nav-icon">🚪</span>Logout</a>
+        </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <div class="badge">AI LEARNING PATH</div>
+        <h1>Courses</h1>
+        <p>Follow a structured learning path with topic-by-topic lessons, then take a quiz to earn your certificate.</p>
+    </div>
+
+    <div class="course-list">
+        {% for course in courses %}
+        <div class="course-card">
+            <a href="/courses/{{ course.id }}" class="course-header">
+                <div class="course-number">{{ course.language[:2]|upper }}</div>
+                <div class="course-info">
+                    <div class="course-title">{{ course.title }}</div>
+                    <div class="course-description">{{ course.description }}</div>
+                    <div class="course-count">{{ course.language }} Course</div>
+                </div>
+                {% if course.id in completed_course_ids %}
+                <div class="course-completed-check">✓</div>
+                {% else %}
+                <div class="course-arrow">→</div>
+                {% endif %}
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+</body>
+</html>

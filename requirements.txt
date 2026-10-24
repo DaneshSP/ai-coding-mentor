@@ -1,0 +1,12 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Werkzeug
+google-generativeai
+mistralai
+gunicorn
+PyMySQL
+psycopg2-binary
+psycopg[binary]
+requests
+python-dotenv

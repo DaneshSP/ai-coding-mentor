@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Interview - AI Coding Mentor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: #070A0F; min-height: 100vh; color: #F8FAFC; padding: 32px 56px; }
+        a { color: inherit; text-decoration: none; }
+
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid #1E293B;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+        .logo-box {
+            width: 30px; height: 30px; border-radius: 8px;
+            background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+            display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800;
+        }
+        .nav-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .nav-links a {
+            color: #94A3B8; font-size: 13.5px; font-weight: 500;
+            padding: 9px 16px; border-radius: 8px; border: 1px solid #1E293B; transition: all 0.2s;
+        }
+        .nav-links a:hover { color: #F8FAFC; background: rgba(255,255,255,0.05); border-color: #334155; }
+
+        .page-header { margin-bottom: 28px; }
+        .page-title { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+        .page-subtitle { font-size: 14px; color: #64748B; }
+
+        .interview-wrap { max-width: 800px; margin: 0 auto; }
+
+        .question-card {
+            background: #0B0F16; border: 1px solid #1E293B; border-radius: 14px;
+            padding: 24px; margin-bottom: 20px;
+        }
+        .question-label { font-size: 11px; font-weight: 700; color: #818CF8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .question-text { font-size: 16.5px; line-height: 1.6; color: #F8FAFC; min-height: 24px; }
+
+        textarea#answerBox {
+            width: 100%; min-height: 140px; margin-top: 18px;
+            padding: 14px 16px; border-radius: 10px; border: 1.5px solid #1E293B;
+            background: #0A0E14; color: #F8FAFC; font-size: 14px; font-family: 'Inter', sans-serif;
+            outline: none; resize: vertical;
+        }
+        textarea#answerBox:focus { border-color: #6366F1; }
+        textarea#answerBox::placeholder { color: #475569; }
+
+        .action-row { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+        button {
+            border: none; border-radius: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+            padding: 12px 22px; transition: all 0.2s;
+        }
+        .btn-primary { background: linear-gradient(135deg, #3B82F6, #6366F1, #8B5CF6); color: white; }
+        .btn-primary:hover { filter: brightness(1.1); }
+        .btn-primary:disabled { opacity: 0.6; cursor: default; }
+        .btn-secondary { background: #0B0F16; color: #94A3B8; border: 1px solid #1E293B !important; }
+        .btn-secondary:hover { border-color: #334155 !important; }
+
+        .feedback-card {
+            background: #0B0F16; border: 1px solid rgba(99,102,241,0.3); border-radius: 14px;
+            padding: 24px; margin-top: 20px; display: none;
+        }
+        .feedback-card.show { display: block; }
+        .feedback-label { font-size: 11px; font-weight: 700; color: #4ADE80; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+        .feedback-text { font-size: 14px; line-height: 1.9; white-space: pre-wrap; color: #CBD5E1; }
+
+        .loading-text { color: #64748B; font-style: italic; }
+
+        @media (max-width: 700px) {
+            body { padding: 20px; }
+            .navbar { flex-direction: column; align-items: flex-start; gap: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="brand"><div class="logo-box">{AI}</div>AI Coding Mentor</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/problems">Problems</a>
+            <a href="/">AI Mentor</a>
+            <a href="/courses">Courses</a>
+            <a href="/certifications">Certifications</a>
+            <a href="/progress">Progress</a>
+            <a href="/profile">Profile</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="page-header">
+        <div class="page-title">AI Mock Interview</div>
+        <div class="page-subtitle">Practice answering real interview questions and get instant, honest feedback.</div>
+    </div>
+
+    <div class="interview-wrap">
+        <div class="question-card">
+            <div class="question-label">Question</div>
+            <div class="question-text" id="questionText">Click "New Question" to begin.</div>
+
+            <textarea id="answerBox" placeholder="Type your answer here..."></textarea>
+
+            <div class="action-row">
+                <button class="btn-primary" id="newQuestionBtn" onclick="getQuestion()">New Question</button>
+                <button class="btn-secondary" id="submitBtn" onclick="submitAnswer()" disabled>Submit Answer</button>
+            </div>
+        </div>
+
+        <div class="feedback-card" id="feedbackCard">
+            <div class="feedback-label">Feedback</div>
+            <div class="feedback-text" id="feedbackText"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = "";
+
+        async function getQuestion() {
+            const questionText = document.getElementById("questionText");
+            const submitBtn = document.getElementById("submitBtn");
+            const feedbackCard = document.getElementById("feedbackCard");
+            const answerBox = document.getElementById("answerBox");
+
+            questionText.innerHTML = '<span class="loading-text">Generating question...</span>';
+            answerBox.value = "";
+            feedbackCard.classList.remove("show");
+            submitBtn.disabled = true;
+
+            const response = await fetch("/interview/question", { method: "POST" });
+            const data = await response.json();
+
+            currentQuestion = data.question;
+            questionText.innerText = currentQuestion;
+            submitBtn.disabled = false;
+        }
+
+        async function submitAnswer() {
+            const answer = document.getElementById("answerBox").value.trim();
+            const feedbackCard = document.getElementById("feedbackCard");
+            const feedbackText = document.getElementById("feedbackText");
+            const submitBtn = document.getElementById("submitBtn");
+
+            if (!answer) {
+                alert("Please type an answer first.");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            feedbackCard.classList.add("show");
+            feedbackText.innerHTML = '<span class="loading-text">Evaluating your answer...</span>';
+
+            const response = await fetch("/interview/evaluate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ question: currentQuestion, answer: answer })
+            });
+            const data = await response.json();
+
+            feedbackText.innerText = data.feedback;
+            submitBtn.disabled = false;
+        }
+    </script>
+</body>
+</html>

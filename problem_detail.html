@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ problem.title }} - AI Coding Mentor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/r/r.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            color: white;
+            padding: 30px 50px;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .logo { font-size: 20px; font-weight: 700; color: #4CAF50; }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .Easy { background: rgba(76,175,80,0.2); color: #4CAF50; }
+        .Medium { background: rgba(255,193,7,0.2); color: #ffc107; }
+        .Hard { background: rgba(244,67,54,0.2); color: #f44336; }
+        .solved-badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            margin-left: 10px;
+            background: rgba(76,175,80,0.2);
+            color: #4CAF50;
+        }
+        h1 { font-size: 24px; margin-bottom: 15px; }
+        .description {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            color: #ddd;
+        }
+        select {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: #1a2530;
+            color: white;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        select option {
+            background: #1a2530;
+            color: white;
+        }
+        textarea {
+
+        textarea {
+            width: 100%;
+            height: 220px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            color: #7fffa0;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+            padding: 15px;
+            outline: none;
+            resize: vertical;
+        }
+        textarea:focus { border-color: #4CAF50; }
+        button {
+            margin-top: 15px;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #43cea2, #185a9d);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover { opacity: 0.9; }
+        #output {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 20px;
+            margin-top: 25px;
+            white-space: pre-wrap;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.6;
+            min-height: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">⚡ AI Coding Mentor</div>
+        <div class="nav-links" style="display:flex; gap:15px;">
+            <a href="/problems" style="display:flex; align-items:center; gap:6px;">← Problems</a>
+            <a href="/dashboard" style="display:flex; align-items:center; gap:6px;">📊 Dashboard</a>
+            <a href="/profile" style="display:flex; align-items:center; gap:6px;">👤 Profile</a>
+            <a href="/logout" style="display:flex; align-items:center; gap:6px;">🚪 Logout</a>
+        </div>
+    </div>
+
+    <span class="badge {{ problem.difficulty }}">{{ problem.difficulty }}</span>
+    {% if is_solved %}<span class="solved-badge">✅ Solved</span>{% endif %}
+    <h1>{{ problem.title }}</h1>
+    <div class="description">{{ problem.description }}</div>
+
+    <select id="language" onchange="changeLanguage()">
+        <option value="python">Python</option>
+        <option value="java">Java</option>
+        <option value="c">C</option>
+        <option value="cpp">C++</option>
+        <option value="r">R</option>
+    </select><br>
+    <textarea id="code">{{ problem.starter_code }}</textarea><br>
+    <button onclick="runCode()">▶ Run Code</button>
+    <button onclick="getHint()" style="background: linear-gradient(135deg, #ff9966, #ff5e62); margin-left: 10px;">💡 Get a Hint</button>
+    <div id="output"></div>
+
+    <script>
+        var editor = CodeMirror.fromTextArea(document.getElementById("code"), {
+            mode: "python",
+            theme: "dracula",
+            lineNumbers: true,
+            indentUnit: 4,
+            tabSize: 4,
+            matchBrackets: true
+        });
+
+        const languageStarters = {
+            python: {{ problem.starter_code | tojson }},
+            java: "public class Main {\n    public static void main(String[] args) {\n        // Solve: " + {{ problem.title | tojson }} + "\n    }\n}\n",
+            c: "#include <stdio.h>\n\nint main() {\n    // Solve: " + {{ problem.title | tojson }} + "\n    return 0;\n}\n",
+            cpp: "#include <iostream>\nusing namespace std;\n\nint main() {\n    // Solve: " + {{ problem.title | tojson }} + "\n    return 0;\n}\n",
+            r: "# Solve: " + {{ problem.title | tojson }} + "\n"
+        };
+
+        function changeLanguage() {
+            const lang = document.getElementById("language").value;
+            const modeMap = { python: "python", java: "text/x-java", c: "text/x-csrc", cpp: "text/x-c++src", r: "r" };
+            editor.setOption("mode", modeMap[lang]);
+            editor.setValue(languageStarters[lang]);
+        }
+
+        let hintLevel = 0;
+
+        async function runCode() {
+            document.getElementById("output").innerText = "Running...";
+            const code = editor.getValue();
+            const language = document.getElementById("language").value;
+            const response = await fetch("/run", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: code, problem_id: {{ problem.id }}, language: language })
+            });
+            const data = await response.json();
+            let text = data.result;
+            if (data.newly_solved) {
+                text = "✅ Problem marked as solved!\n\n" + text;
+            }
+            document.getElementById("output").innerText = text;
+            hintLevel = 0;
+        }
+
+        async function getHint() {
+            hintLevel += 1;
+            document.getElementById("output").innerText = "Getting hint " + hintLevel + "...";
+            const code = editor.getValue();
+            const language = document.getElementById("language").value;
+            const response = await fetch("/hint", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: code, hint_level: hintLevel, language: language })
+            });
+            const data = await response.json();
+            document.getElementById("output").innerText = "💡 Hint " + hintLevel + ":\n\n" + data.hint;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Mentor - AI Coding Mentor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/eclipse.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/r/r.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: #070A0F; min-height: 100vh; color: #F8FAFC; padding: 32px 56px; }
+
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid #1E293B;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+        .logo-box {
+            width: 30px; height: 30px; border-radius: 8px;
+            background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+            display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800;
+        }
+        .nav-links { display: flex; gap: 8px; align-items: center; }
+        .nav-links a {
+            color: #94A3B8; text-decoration: none; font-size: 13.5px; font-weight: 500;
+            padding: 9px 16px; border-radius: 8px; display: flex; align-items: center; gap: 7px; transition: all 0.2s;
+            border: 1px solid #1E293B;
+        }
+        .nav-links a:hover { color: #F8FAFC; background: rgba(255,255,255,0.05); border-color: #334155; }
+        .nav-links a.active { color: #F8FAFC; background: rgba(99,102,241,0.12); border-color: rgba(99,102,241,0.3); }
+        .nav-links a.logout-link:hover { color: #FCA5A5; background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); }
+
+        .page-header { margin-bottom: 28px; }
+        .page-title { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+        .page-subtitle { font-size: 14px; color: #64748B; }
+
+        .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+
+        .field-label { font-size: 12px; font-weight: 600; color: #94A3B8; margin-bottom: 8px; display: block; text-transform: uppercase; letter-spacing: 0.4px; }
+
+        select#language {
+            padding: 11px 16px;
+            border-radius: 10px;
+            border: 1.5px solid #1E293B;
+            background: #0B0F16;
+            color: #F8FAFC;
+            font-size: 13.5px;
+            font-weight: 500;
+            outline: none;
+            cursor: pointer;
+        }
+        select#language option { background: #0B0F16; color: white; }
+        select#language:focus { border-color: #6366F1; }
+
+        .editor-shell {
+            border: 1.5px solid #1E293B;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+        .editor-shell-header {
+            background: #0B0F16;
+            padding: 10px 16px;
+            border-bottom: 1px solid #1E293B;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #64748B;
+        }
+        .dot { width: 9px; height: 9px; border-radius: 50%; }
+        .dot.red { background: #F87171; }
+        .dot.yellow { background: #FBBF24; }
+        .dot.green { background: #4ADE80; }
+
+        .CodeMirror { height: 260px; font-size: 14px; }
+
+        .action-row { display: flex; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+
+        button {
+            border: none; border-radius: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+            padding: 12px 22px; display: flex; align-items: center; gap: 8px; transition: all 0.2s;
+        }
+        .btn-run { background: linear-gradient(135deg, #3B82F6, #6366F1, #8B5CF6); color: white; }
+        .btn-run:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+        .btn-hint { background: rgba(251,191,36,0.1); color: #FBBF24; border: 1px solid rgba(251,191,36,0.25) !important; }
+        .btn-hint:hover { background: rgba(251,191,36,0.18); }
+
+        .btn-autocomplete { background: #0B0F16; color: #94A3B8; border: 1px solid #1E293B !important; }
+        .btn-autocomplete.on { background: rgba(99,102,241,0.12); color: #A5B4FC; border: 1px solid rgba(99,102,241,0.3) !important; }
+        .btn-autocomplete:hover { border-color: #334155 !important; }
+
+        .output-shell {
+            background: #0B0F16;
+            border: 1px solid #1E293B;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        .output-header {
+            padding: 12px 20px;
+            border-bottom: 1px solid #1E293B;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #64748B;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        #output {
+            padding: 20px;
+            white-space: pre-wrap;
+            font-size: 13.5px;
+            line-height: 1.65;
+            color: #CBD5E1;
+            min-height: 60px;
+            font-family: 'Inter', sans-serif;
+        }
+        #output:empty::before { content: "Run your code to see output here."; color: #475569; }
+
+        .ghost-text { color: #64748B !important; opacity: 0.7; font-style: italic; }
+
+        .skill-strip { background: #0B0F16; border: 1px solid #1E293B; border-radius: 14px; padding: 20px 26px; margin-bottom: 20px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+        .skill-strip-left { display: flex; align-items: center; gap: 14px; }
+        .skill-icon-circle { width: 44px; height: 44px; border-radius: 12px; background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.3); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+        .skill-strip-label { font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+        .skill-strip-level { font-size: 16px; font-weight: 800; color: #F8FAFC; }
+        .skill-strip-bar-wrap { flex: 1; min-width: 200px; }
+        .skill-track { height: 8px; background: #1E293B; border-radius: 5px; overflow: hidden; margin-bottom: 8px; }
+        .skill-fill { height: 100%; background: linear-gradient(90deg, #3B82F6, #8B5CF6); border-radius: 5px; }
+        .skill-sub { font-size: 12px; color: #64748B; }
+
+        .mentor-grid { display: grid; grid-template-columns: 1fr 260px; gap: 24px; align-items: start; }
+        .main-column { min-width: 0; }
+        .sidebar { display: flex; flex-direction: column; gap: 18px; }
+        .sidebar-card { background: #0B0F16; border: 1px solid #1E293B; border-radius: 14px; padding: 20px; }
+        .sidebar-label { font-size: 11px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+        .badge-count { font-size: 20px; font-weight: 800; color: #F8FAFC; margin-bottom: 16px; }
+        .badge-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+        .badge-row { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; background: #05070A; border: 1px solid #1E293B; opacity: 0.4; }
+        .badge-row.earned { opacity: 1; border-color: rgba(251,191,36,0.3); background: rgba(251,191,36,0.06); }
+        .badge-row-icon { width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; background: rgba(255,255,255,0.03); }
+        .badge-row.earned .badge-row-icon { background: rgba(251,191,36,0.15); }
+        .badge-row-name { font-size: 12.5px; font-weight: 600; color: #CBD5E1; }
+        .badge-row.earned .badge-row-name { color: #F8FAFC; }
+        .sidebar-link { display: block; text-align: center; font-size: 12.5px; color: #818CF8; font-weight: 600; margin-top: 4px; }
+        .sidebar-link:hover { color: #A5B4FC; }
+
+        @media (max-width: 900px) {
+            .mentor-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 20px; }
+            .navbar { flex-direction: column; align-items: flex-start; gap: 16px; }
+            .nav-links { flex-wrap: wrap; }
+        }
+    </style>
+    <script>
+        function confirmLogout() {
+            if (confirm("Are you sure you want to logout?")) {
+                window.location.href = "/logout";
+            }
+            return false;
+        }
+    </script>
+</head>
+<body>
+    <div class="navbar">
+        <div class="brand"><div class="logo-box">{AI}</div>AI Coding Mentor</div>
+        <div class="nav-links">
+            <a href="/dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard</a>
+            <a href="/problems"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Problems</a>
+            <a href="/" class="active"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>AI Mentor</a>
+            <a href="/courses"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Courses</a>
+            <a href="/certifications"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg>Certifications</a>
+            <a href="/progress"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Progress</a>
+            <a href="/profile"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</a>
+            <a href="#" onclick="return confirmLogout()" class="logout-link"><span class="nav-icon">🚪</span>Logout</a>	
+        </div>
+    </div>
+
+    <div class="page-header">
+        <div class="page-title">AI Mentor</div>
+        <div class="page-subtitle">Choose a language, write your code, and click Run to get help.</div>
+    </div>
+
+    <div class="skill-strip">
+        <div class="skill-strip-left">
+            <div class="skill-icon-circle">🎯</div>
+            <div>
+                <div class="skill-strip-label">Your Coding Level</div>
+                <div class="skill-strip-level">{{ skill_level }}</div>
+            </div>
+        </div>
+        <div class="skill-strip-bar-wrap">
+            <div class="skill-track"><div class="skill-fill" style="width: {{ skill_pct }}%;"></div></div>
+            <div class="skill-sub">{{ solved_count }} of {{ total_problems }} problems solved</div>
+        </div>
+    </div>
+
+    <div class="mentor-grid">
+    <div class="main-column">
+
+    <div class="toolbar">
+        <div>
+            <label class="field-label">Language</label>
+            <select id="language" onchange="changeLanguage()">
+                <option value="python">Python</option>
+                <option value="java">Java</option>
+                <option value="c">C</option>
+                <option value="cpp">C++</option>
+                <option value="r">R</option>
+            </select>
+        </div>
+        <div>
+            <label class="field-label">Editor Theme</label>
+            <button class="btn-autocomplete" id="themeToggleBtn" onclick="toggleEditorTheme()" type="button">
+                🌙 Dark
+            </button>
+        </div>
+    </div>
+
+    <div class="editor-shell">
+        <div class="editor-shell-header">
+            <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+            <span style="margin-left:6px;">main</span>
+        </div>
+        <textarea id="code" placeholder="Write your Python code here..."></textarea>
+    </div>
+
+    <div class="action-row">
+        <button class="btn-run" onclick="runCode()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Run Code
+        </button>
+        <button class="btn-hint" onclick="getHint()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg>
+            Get a Hint
+        </button>
+        <button class="btn-autocomplete" id="autocompleteBtn" onclick="toggleAutocomplete()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.4h7.6z"/></svg>
+            <span id="acLabel">Autocomplete: OFF</span>
+        </button>
+        <button class="btn-hint" onclick="optimizeCode()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Optimize Code
+        </button>
+    </div>
+
+    <div class="output-shell">
+        <div class="output-header">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            Output
+        </div>
+        <div id="output"></div>
+    </div>
+
+    </div>
+
+    <div class="sidebar">
+        <div class="sidebar-card">
+            <div class="sidebar-label">Badges Earned</div>
+            <div class="badge-count">{{ badges_earned }} / {{ total_badges }}</div>
+            <div class="badge-list">
+                <div class="badge-row {{ 'earned' if badges_earned >= 1 else '' }}"><div class="badge-row-icon">🚀</div><div class="badge-row-name">First Run</div></div>
+                <div class="badge-row {{ 'earned' if badges_earned >= 2 else '' }}"><div class="badge-row-icon">🧩</div><div class="badge-row-name">Problem Solver</div></div>
+                <div class="badge-row {{ 'earned' if badges_earned >= 3 else '' }}"><div class="badge-row-icon">🔥</div><div class="badge-row-name">3-Day Streak</div></div>
+                <div class="badge-row {{ 'earned' if badges_earned >= 4 else '' }}"><div class="badge-row-icon">⚡</div><div class="badge-row-name">7-Day Streak</div></div>
+                <div class="badge-row {{ 'earned' if badges_earned >= 5 else '' }}"><div class="badge-row-icon">🎯</div><div class="badge-row-name">Sharp Shooter</div></div>
+                <div class="badge-row {{ 'earned' if badges_earned >= 6 else '' }}"><div class="badge-row-icon">🏅</div><div class="badge-row-name">Halfway There</div></div>
+                <div class="badge-row {{ 'earned' if badges_earned >= 7 else '' }}"><div class="badge-row-icon">👑</div><div class="badge-row-name">Problem Master</div></div>
+                <div class="badge-row {{ 'earned' if badges_earned >= 8 else '' }}"><div class="badge-row-icon">💯</div><div class="badge-row-name">Century Club</div></div>
+            </div>
+            <a href="/progress" class="sidebar-link">View full progress →</a>
+        </div>
+    </div>
+    </div>
+
+    <div style="margin-top: 22px; background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(139,92,246,0.1)); border: 1px solid rgba(99,102,241,0.25); border-radius: 14px; padding: 22px 26px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+        <div>
+            <div style="font-size: 15px; font-weight: 700; color: #F8FAFC; margin-bottom: 4px;">Ready for the real thing?</div>
+            <div style="font-size: 13px; color: #94A3B8;">Try an AI-powered mock coding interview and get scored instantly.</div>
+        </div>
+        <a href="/interview" style="background: linear-gradient(135deg, #3B82F6, #6366F1, #8B5CF6); color: white; padding: 12px 22px; border-radius: 9px; font-weight: 600; font-size: 13.5px; text-decoration: none;">
+            AI Coding Interview →
+        </a>
+    </div>
+
+    <script>
+        var editor = CodeMirror.fromTextArea(document.getElementById("code"), {
+            mode: "python",
+            theme: "dracula",
+            lineNumbers: true,
+            indentUnit: 4,
+            tabSize: 4,
+            matchBrackets: true
+        });
+
+        const starterCode = {
+            python: "print(\"Hello, World!\")\n",
+            java: "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello, World!\");\n    }\n}\n",
+            c: "#include <stdio.h>\n\nint main() {\n    printf(\"Hello, World!\\n\");\n    return 0;\n}\n",
+            cpp: "#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"Hello, World!\" << endl;\n    return 0;\n}\n",
+            r: "cat(\"Hello, World!\\n\")\n"
+        };
+
+        function changeLanguage() {
+            const lang = document.getElementById("language").value;
+            const modeMap = { python: "python", java: "text/x-java", c: "text/x-csrc", cpp: "text/x-c++src", r: "r" };
+            editor.setOption("mode", modeMap[lang]);
+            editor.setValue(starterCode[lang]);
+        }
+
+        let hintLevel = 0;
+        let autocompleteEnabled = false;
+        let ghostMark = null;
+        let ghostStart = null;
+        let ghostEnd = null;
+        let debounceTimer = null;
+
+        async function runCode() {
+            document.getElementById("output").innerText = "Running...";
+            clearGhost();
+            const code = editor.getValue();
+            const language = document.getElementById("language").value;
+            const response = await fetch("/run", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: code, language: language })
+            });
+            const data = await response.json();
+            document.getElementById("output").innerText = data.result;
+            hintLevel = 0;
+        }
+
+        async function getHint() {
+            hintLevel += 1;
+            document.getElementById("output").innerText = "Getting hint " + hintLevel + "...";
+            const code = editor.getValue();
+            const language = document.getElementById("language").value;
+            const response = await fetch("/hint", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: code, hint_level: hintLevel, language: language })
+            });
+            const data = await response.json();
+            document.getElementById("output").innerText = "Hint " + hintLevel + ":\n\n" + data.hint;
+        }
+
+        function toggleAutocomplete() {
+            autocompleteEnabled = !autocompleteEnabled;
+            const btn = document.getElementById("autocompleteBtn");
+            const label = document.getElementById("acLabel");
+            label.innerText = autocompleteEnabled ? "Autocomplete: ON" : "Autocomplete: OFF";
+            btn.classList.toggle("on", autocompleteEnabled);
+            clearGhost();
+        }
+	async function optimizeCode() {
+            document.getElementById("output").innerText = "Analyzing your code...";
+            const code = editor.getValue();
+            const language = document.getElementById("language").value;
+            const response = await fetch("/optimize", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: code, language: language })
+            });
+            const data = await response.json();
+            document.getElementById("output").innerText = data.optimization;
+        }
+
+        function toggleEditorTheme() {
+            const btn = document.getElementById("themeToggleBtn");
+            const currentTheme = editor.getOption("theme");
+            if (currentTheme === "dracula") {
+                editor.setOption("theme", "eclipse");
+                btn.innerText = "☀️ Light";
+            } else {
+                editor.setOption("theme", "dracula");
+                btn.innerText = "🌙 Dark";
+            }
+        }
+
+        function clearGhost() {
+            if (ghostMark) {
+                const from = ghostStart;
+                const to = ghostEnd;
+                ghostMark.clear();
+                editor.replaceRange("", from, to);
+                ghostMark = null;
+                ghostStart = null;
+                ghostEnd = null;
+            }
+        }
+
+        async function requestSuggestion() {
+            if (!autocompleteEnabled || ghostMark) return;
+
+            const cursor = editor.getCursor();
+            const fullCode = editor.getValue();
+            const cursorIndex = editor.indexFromPos(cursor);
+            const codeUpToCursor = fullCode.slice(0, cursorIndex);
+
+            if (codeUpToCursor.trim().length === 0) return;
+
+            const language = document.getElementById("language").value;
+            const response = await fetch("/autocomplete", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: codeUpToCursor, language: language })
+            });
+            const data = await response.json();
+            const suggestion = data.suggestion;
+
+            if (!autocompleteEnabled || !suggestion) return;
+
+            const currentCursor = editor.getCursor();
+            if (currentCursor.line !== cursor.line || currentCursor.ch !== cursor.ch) return;
+
+            ghostStart = editor.getCursor();
+            editor.replaceRange(suggestion, ghostStart);
+            ghostEnd = editor.getCursor();
+            ghostMark = editor.markText(ghostStart, ghostEnd, { className: "ghost-text" });
+            editor.setCursor(ghostStart);
+        }
+
+        editor.on("cursorActivity", function() {
+            if (!autocompleteEnabled || ghostMark) return;
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(requestSuggestion, 2500);
+        });
+
+        editor.on("keydown", function(cm, event) {
+            if (event.key === "Tab" && ghostMark) {
+                event.preventDefault();
+                editor.setCursor(ghostEnd);
+                ghostMark.clear();
+                ghostMark = null;
+                ghostStart = null;
+                ghostEnd = null;
+            } else if (ghostMark && event.key !== "Tab") {
+                clearGhost();
+            }
+        });
+    </script>
+</body>
+</html>

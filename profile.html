@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile - AI Coding Mentor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: #070A0F; min-height: 100vh; color: #F8FAFC; padding: 32px 56px; }
+        a { color: inherit; text-decoration: none; }
+
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 44px; padding-bottom: 20px; border-bottom: 1px solid #1E293B;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+        .logo-box {
+            width: 30px; height: 30px; border-radius: 8px;
+            background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+            display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800;
+        }
+        .nav-links { display: flex; gap: 8px; align-items: center; }
+        .nav-links a {
+            color: #94A3B8; font-size: 13.5px; font-weight: 500;
+            padding: 9px 16px; border-radius: 8px; display: flex; align-items: center; gap: 7px; transition: all 0.2s;
+            border: 1px solid #1E293B;
+        }
+        .nav-links a:hover { color: #F8FAFC; background: rgba(255,255,255,0.05); border-color: #334155; }
+        .nav-links a.active { color: #F8FAFC; background: rgba(99,102,241,0.12); border-color: rgba(99,102,241,0.3); }
+        .nav-links a.logout-link:hover { color: #FCA5A5; background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); }
+
+        .msg {
+            background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.25); color: #93C5FD;
+            padding: 11px 16px; border-radius: 10px; font-size: 13.5px; margin-bottom: 22px;
+        }
+
+        .page-title { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+        .page-subtitle { font-size: 14px; color: #64748B; margin-bottom: 30px; }
+
+        /* Header banner */
+        .profile-banner {
+            background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(139,92,246,0.1));
+            border: 1px solid rgba(99,102,241,0.25); border-radius: 16px; padding: 32px;
+            display: flex; align-items: center; gap: 28px; flex-wrap: wrap; margin-bottom: 28px;
+        }
+        .avatar { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #6366F1; background: #0B0F16; flex-shrink: 0; }
+        .avatar-placeholder {
+            width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+            display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700; border: 3px solid #6366F1; flex-shrink: 0;
+        }
+        .banner-info { flex: 1; min-width: 200px; }
+        .banner-name { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+        .banner-email { font-size: 13.5px; color: #94A3B8; margin-bottom: 4px; }
+        .banner-joined { font-size: 12.5px; color: #64748B; }
+        .photo-actions { display: flex; gap: 10px; flex-shrink: 0; }
+        .photo-btn {
+            font-size: 12.5px; padding: 9px 16px; border-radius: 8px; border: none; cursor: pointer;
+            font-weight: 600; display: flex; align-items: center; gap: 6px; transition: 0.2s;
+        }
+        .upload-btn { background: linear-gradient(135deg, #3B82F6, #6366F1); color: white; }
+        .upload-btn:hover { filter: brightness(1.1); }
+        .delete-btn { background: rgba(239,68,68,0.1); color: #F87171; border: 1px solid rgba(239,68,68,0.25); }
+        .delete-btn:hover { background: rgba(239,68,68,0.18); }
+
+        /* Section header */
+        .section-header {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 18px; margin-top: 8px;
+        }
+        .section-header h2 { font-size: 17px; font-weight: 700; color: #F8FAFC; }
+        .section-icon {
+            width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+            background: rgba(99,102,241,0.12); color: #A5B4FC;
+        }
+
+        .section-card {
+            background: #0B0F16; border: 1px solid #1E293B; border-radius: 14px; padding: 26px; margin-bottom: 32px;
+        }
+
+        /* 1. Student Details */
+        .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #1E293B; }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { font-size: 13px; color: #64748B; font-weight: 500; }
+        .detail-value { font-size: 13.5px; color: #E2E8F0; font-weight: 500; }
+
+        /* 2. Coding Progress */
+        .progress-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .mini-stat { background: #0A0E14; border: 1px solid #1E293B; border-radius: 12px; padding: 18px; text-align: center; }
+        .mini-stat .num { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+        .mini-stat .lbl { font-size: 11.5px; color: #64748B; font-weight: 500; }
+        .mini-stat.easy .num { color: #4ADE80; }
+        .mini-stat.medium .num { color: #FBBF24; }
+        .mini-stat.hard .num { color: #F87171; }
+
+        .diff-bar-row { margin-bottom: 12px; }
+        .diff-bar-label { display: flex; justify-content: space-between; font-size: 12.5px; color: #94A3B8; margin-bottom: 6px; }
+        .diff-bar-track { height: 8px; background: #1E293B; border-radius: 5px; overflow: hidden; }
+        .diff-bar-fill { height: 100%; border-radius: 5px; }
+
+        /* 3. Skill Progress */
+        .skill-level-badge {
+            display: inline-block; padding: 6px 16px; border-radius: 20px; font-size: 13.5px; font-weight: 700;
+            background: rgba(99,102,241,0.12); color: #A5B4FC; border: 1px solid rgba(99,102,241,0.3); margin-bottom: 16px;
+        }
+        .skill-bar-track { height: 12px; background: #1E293B; border-radius: 7px; overflow: hidden; margin-bottom: 8px; }
+        .skill-bar-fill { height: 100%; background: linear-gradient(90deg, #3B82F6, #8B5CF6); border-radius: 7px; transition: width 0.5s ease; }
+        .skill-caption { font-size: 12.5px; color: #64748B; }
+
+        /* 4. Performance Analytics */
+        .perf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+        .perf-card { background: #0A0E14; border: 1px solid #1E293B; border-radius: 12px; padding: 18px; }
+        .perf-card .icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+        .perf-card .val { font-size: 22px; font-weight: 700; }
+        .perf-card .val.good { color: #4ADE80; }
+        .perf-card .val.bad { color: #F87171; }
+        .perf-card .lbl { font-size: 11.5px; color: #64748B; margin-top: 4px; }
+
+        /* 5. Achievements */
+        .achievement-summary { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+        .trophy-badge {
+            width: 54px; height: 54px; border-radius: 14px; background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.3);
+            display: flex; align-items: center; justify-content: center; color: #FBBF24; flex-shrink: 0;
+        }
+        .achievement-count { font-size: 20px; font-weight: 700; }
+        .achievement-sub { font-size: 12.5px; color: #64748B; }
+        .achievement-bar-track { height: 8px; background: #1E293B; border-radius: 5px; overflow: hidden; margin-bottom: 20px; }
+        .achievement-bar-fill { height: 100%; background: linear-gradient(90deg, #FBBF24, #F59E0B); border-radius: 5px; }
+
+        @media (max-width: 700px) {
+            body { padding: 20px; }
+            .navbar { flex-direction: column; align-items: flex-start; gap: 16px; }
+            .nav-links { flex-wrap: wrap; }
+            .profile-banner { flex-direction: column; text-align: center; }
+            .photo-actions { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="brand"><div class="logo-box">{AI}</div>AI Coding Mentor</div>
+        <div class="nav-links">
+            <a href="/dashboard"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard</a>
+            <a href="/problems"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Problems</a>
+            <a href="/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>AI Mentor</a>
+            <a href="/progress"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Progress</a>
+            <a href="/courses"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Courses</a>
+            <a href="/certifications"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg>Certifications</a>
+            <a href="/profile" class="active"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile</a>
+            <a href="/logout" class="logout-link"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</a>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}<div class="msg">{{ messages[0] }}</div>{% endif %}
+    {% endwith %}
+
+    <div class="page-title">My Profile</div>
+    <div class="page-subtitle">A complete overview of your account and learning journey.</div>
+
+    <div class="profile-banner">
+        {% if user.profile_photo %}
+            <img src="{{ url_for('static', filename='uploads/' + user.profile_photo) }}" class="avatar">
+        {% else %}
+            <div class="avatar-placeholder">{{ user.name[0]|upper }}</div>
+        {% endif %}
+        <div class="banner-info">
+            <div class="banner-name">{{ user.name }}</div>
+            <div class="banner-email">{{ user.email }}</div>
+            <div class="banner-joined">Member since {{ user.created_at.strftime('%B %Y') if user.created_at else 'recently' }}</div>
+        </div>
+        <div class="photo-actions">
+            <form action="/profile/upload-photo" method="POST" enctype="multipart/form-data" id="uploadForm">
+                <input type="file" name="photo" id="photoInput" accept="image/*" style="display:none;" onchange="document.getElementById('uploadForm').submit();">
+                <button type="button" class="photo-btn upload-btn" onclick="document.getElementById('photoInput').click();">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Upload Photo
+                </button>
+            </form>
+            {% if user.profile_photo %}
+            <form action="/profile/delete-photo" method="POST">
+                <button type="submit" class="photo-btn delete-btn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+                    Remove
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 1. Student Details -->
+    <div class="section-header">
+        <div class="section-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+        <h2>Student Details</h2>
+    </div>
+    <div class="section-card">
+        <div class="detail-row"><div class="detail-label">Full Name</div><div class="detail-value">{{ user.name }}</div></div>
+        <div class="detail-row"><div class="detail-label">Email Address</div><div class="detail-value">{{ user.email }}</div></div>
+        <div class="detail-row"><div class="detail-label">Member Since</div><div class="detail-value">{{ user.created_at.strftime('%B %d, %Y') if user.created_at else 'Recently joined' }}</div></div>
+        <div class="detail-row"><div class="detail-label">Total Logins</div><div class="detail-value">{{ user.login_count or 0 }}</div></div>
+        <div class="detail-row"><div class="detail-label">Account Status</div><div class="detail-value" style="color:#4ADE80;">Active</div></div>
+    </div>
+
+    <!-- 2. Coding Progress -->
+    <div class="section-header">
+        <div class="section-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h2>Coding Progress ⭐</h2>
+    </div>
+    <div class="section-card">
+        <div class="progress-grid">
+            <div class="mini-stat"><div class="num">{{ total_submissions }}</div><div class="lbl">Total Code Runs</div></div>
+            <div class="mini-stat"><div class="num">{{ solved_count }}</div><div class="lbl">Problems Solved</div></div>
+            <div class="mini-stat"><div class="num">{{ total_problems }}</div><div class="lbl">Total Problems</div></div>
+        </div>
+        <div class="progress-grid">
+            <div class="mini-stat easy"><div class="num">{{ easy_solved }}</div><div class="lbl">Easy Solved</div></div>
+            <div class="mini-stat medium"><div class="num">{{ medium_solved }}</div><div class="lbl">Medium Solved</div></div>
+            <div class="mini-stat hard"><div class="num">{{ hard_solved }}</div><div class="lbl">Hard Solved</div></div>
+        </div>
+    </div>
+
+    <!-- 3. Skill Progress -->
+    <div class="section-header">
+        <div class="section-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.4h7.6z"/></svg></div>
+        <h2>Skill Progress</h2>
+    </div>
+    <div class="section-card">
+        <div class="skill-level-badge">{{ skill_level }}</div>
+        <div class="skill-bar-track">
+            <div class="skill-bar-fill" style="width: {{ skill_pct }}%;"></div>
+        </div>
+        <div class="skill-caption">{{ solved_count }} problems solved — keep going to reach the next level.</div>
+    </div>
+
+    <!-- 4. Performance Analytics -->
+    <div class="section-header">
+        <div class="section-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <h2>Performance Analytics</h2>
+    </div>
+    <div class="section-card">
+        <div class="perf-grid">
+            <div class="perf-card">
+                <div class="icon" style="background:rgba(74,222,128,0.12); color:#4ADE80;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <div class="val good">{{ successful_submissions }}</div>
+                <div class="lbl">Successful Runs</div>
+            </div>
+            <div class="perf-card">
+                <div class="icon" style="background:rgba(248,113,113,0.12); color:#F87171;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+                <div class="val bad">{{ error_submissions }}</div>
+                <div class="lbl">Failed Runs</div>
+            </div>
+            <div class="perf-card">
+                <div class="icon" style="background:rgba(99,102,241,0.12); color:#A5B4FC;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                <div class="val">{{ accuracy }}%</div>
+                <div class="lbl">Accuracy Rate</div>
+            </div>
+            <div class="perf-card">
+                <div class="icon" style="background:rgba(139,92,246,0.12); color:#A78BFA;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                <div class="val">{{ estimated_hours }}h</div>
+                <div class="lbl">Time Invested</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Achievements -->
+    <div class="section-header">
+        <div class="section-icon" style="background:rgba(251,191,36,0.12); color:#FBBF24;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg></div>
+        <h2>Achievements 🏆</h2>
+    </div>
+    <div class="section-card">
+        <div class="achievement-summary">
+            <div class="trophy-badge">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0V4z"/><path d="M7 5H4a2 2 0 000 4h1M17 5h3a2 2 0 010 4h-1"/></svg>
+            </div>
+            <div>
+                <div class="achievement-count">{{ badges_earned }} of {{ total_badges }} Badges Earned</div>
+                <div class="achievement-sub">Visit the Progress page to see all badges in detail.</div>
+            </div>
+        </div>
+        <div class="achievement-bar-track">
+            <div class="achievement-bar-fill" style="width: {{ (badges_earned / total_badges * 100) if total_badges > 0 else 0 }}%;"></div>
+        </div>
+        <a href="/progress" style="display:inline-flex; align-items:center; gap:6px; font-size:13px; color:#818CF8; font-weight:600;">
+            View all badges & progress
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Progress - AI Coding Mentor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: #070A0F; min-height: 100vh; color: #F8FAFC; padding: 32px 56px; }
+        a { color: inherit; text-decoration: none; }
+
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid #1E293B;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+        .logo-box {
+            width: 30px; height: 30px; border-radius: 8px;
+            background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+            display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800;
+        }
+        .nav-links { display: flex; gap: 8px; align-items: center; }
+        .nav-links a {
+            color: #94A3B8; font-size: 13.5px; font-weight: 500;
+            padding: 9px 16px; border-radius: 8px; display: flex; align-items: center; gap: 7px;
+            transition: all 0.2s; border: 1px solid #1E293B;
+        }
+        .nav-links a:hover { color: #F8FAFC; background: rgba(255,255,255,0.05); border-color: #334155; }
+        .nav-links a.active { color: #F8FAFC; background: rgba(99,102,241,0.12); border-color: rgba(99,102,241,0.3); }
+        .nav-links a.logout-link:hover { color: #FCA5A5; background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); }
+        .nav-icon { font-size: 13px; line-height: 1; }
+
+        .page-title { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+        .page-subtitle { font-size: 14px; color: #64748B; margin-bottom: 30px; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; margin-bottom: 24px; }
+        .stat-card {
+            background: #0B0F16; border: 1px solid #1E293B; border-radius: 14px; padding: 20px; transition: border-color 0.2s;
+        }
+        .stat-card:hover { border-color: #334155; }
+        .stat-card .icon { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+        .stat-card .label { color: #64748B; font-size: 12px; font-weight: 500; margin-bottom: 6px; }
+        .stat-card .value { font-size: 24px; font-weight: 700; color: #F8FAFC; }
+        .stat-card .value.good { color: #4ADE80; }
+        .stat-card .value.bad { color: #F87171; }
+
+        .icon-orange { background: rgba(251,146,60,0.12); color: #FB923C; }
+        .icon-blue { background: rgba(59,130,246,0.12); color: #60A5FA; }
+        .icon-purple { background: rgba(139,92,246,0.12); color: #A78BFA; }
+        .icon-green { background: rgba(74,222,128,0.12); color: #4ADE80; }
+
+        .section-card {
+            background: #0B0F16; border: 1px solid #1E293B; border-radius: 14px; padding: 26px; margin-bottom: 24px;
+        }
+        .section-title { font-size: 15px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+
+        /* Weekly challenge grid */
+        .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+        .day-cell {
+            border: 1px solid #1E293B; border-radius: 12px; padding: 16px 8px; text-align: center; background: #0A0E14;
+        }
+        .day-cell.active {
+            background: rgba(74,222,128,0.1); border-color: rgba(74,222,128,0.35);
+        }
+        .day-name { font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; margin-bottom: 6px; }
+        .day-cell.active .day-name { color: #4ADE80; }
+        .day-date { font-size: 10.5px; color: #475569; margin-bottom: 10px; }
+        .day-dot {
+            width: 26px; height: 26px; border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center;
+            background: #1E293B; color: #475569; font-size: 11px; font-weight: 700;
+        }
+        .day-cell.active .day-dot { background: #4ADE80; color: #05170C; }
+
+        /* Heatmap - day-wise activity (GitHub style, per-month calendars) */
+        .heatmap-outer { display: flex; align-items: flex-start; }
+        .heatmap-daylabels { display: flex; flex-direction: column; gap: 6px; padding-top: 24px; margin-right: 10px; flex-shrink: 0; }
+        .heatmap-daylabels div { height: 17px; width: 30px; font-size: 11px; color: #64748B; line-height: 17px; text-align: right; }
+        .heatmap-scroll { overflow-x: auto; flex: 1 1 auto; padding-bottom: 8px; }
+        .heatmap-canvas { display: inline-flex; gap: 16px; padding-right: 40px; }
+        .heatmap-month { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; }
+        .heatmap-month-title { font-size: 11.5px; color: #64748B; margin-bottom: 6px; font-weight: 600; white-space: nowrap; }
+        .heatmap-weeks { display: flex; gap: 6px; }
+        .heatmap-week { display: flex; flex-direction: column; gap: 6px; }
+        .heatmap-day {
+            width: 17px; height: 17px; border-radius: 4px;
+            transition: transform 0.1s ease;
+        }
+        .heatmap-day:hover { transform: scale(1.25); }
+        .heatmap-day.empty { background: transparent; }
+        .heatmap-day.level-0 { background: #161B22; border: 1px solid #1E293B; }
+        .heatmap-day.level-1 { background: #0E4429; }
+        .heatmap-day.level-2 { background: #006D32; }
+        .heatmap-day.level-3 { background: #26A641; }
+        .heatmap-day.level-4 { background: #39D353; }
+        .heatmap-legend { display: flex; align-items: center; gap: 5px; margin-top: 14px; font-size: 11px; color: #64748B; }
+        .heatmap-legend .heatmap-day { width: 13px; height: 13px; }
+
+        /* Skill bar */
+        .skill-bar-track { height: 10px; background: #1E293B; border-radius: 6px; overflow: hidden; margin-top: 10px; }
+        .skill-bar-fill { height: 100%; background: linear-gradient(90deg, #3B82F6, #8B5CF6); border-radius: 6px; transition: width 0.5s ease; }
+        .skill-label-row { display: flex; justify-content: space-between; font-size: 13px; color: #94A3B8; margin-bottom: 4px; }
+        .skill-level-badge {
+            display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 13px; font-weight: 700;
+            background: rgba(99,102,241,0.12); color: #A5B4FC; border: 1px solid rgba(99,102,241,0.3); margin-bottom: 14px;
+        }
+
+        /* Accuracy bar */
+        .accuracy-bar-track { height: 10px; background: #1E293B; border-radius: 6px; overflow: hidden; margin-top: 10px; }
+        .accuracy-bar-fill { height: 100%; border-radius: 6px; transition: width 0.5s ease; }
+
+        /* Activity chart */
+        .chart-row { display: flex; align-items: flex-end; gap: 14px; height: 140px; padding: 0 10px; }
+        .chart-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 8px; }
+        .chart-bar {
+            width: 100%; max-width: 34px; border-radius: 6px 6px 0 0;
+            background: linear-gradient(180deg, #6366F1, #3B82F6); min-height: 4px; transition: height 0.4s ease;
+        }
+        .chart-label { font-size: 11.5px; color: #64748B; font-weight: 500; }
+        .chart-count { font-size: 11px; color: #94A3B8; }
+
+        /* Milestones/badges */
+        .milestones-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+        .milestone {
+            border: 1px solid #1E293B; border-radius: 12px; padding: 16px; display: flex; gap: 12px; align-items: flex-start;
+            background: #0A0E14; opacity: 0.5;
+        }
+        .milestone.achieved { opacity: 1; border-color: rgba(74,222,128,0.3); background: rgba(74,222,128,0.04); }
+        .milestone-icon {
+            width: 32px; height: 32px; border-radius: 8px; background: #1E293B; color: #64748B;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .milestone.achieved .milestone-icon { background: rgba(74,222,128,0.15); color: #4ADE80; }
+        .milestone-title { font-size: 13px; font-weight: 700; color: #F8FAFC; margin-bottom: 2px; }
+        .milestone-desc { font-size: 12px; color: #64748B; }
+
+        /* Learning history table */
+        .history-table { width: 100%; border-collapse: collapse; }
+        .history-table th {
+            text-align: left; font-size: 11.5px; color: #64748B; font-weight: 600; text-transform: uppercase;
+            padding: 10px 12px; border-bottom: 1px solid #1E293B;
+        }
+        .history-table td { padding: 12px; font-size: 13px; color: #E2E8F0; border-bottom: 1px solid #141B26; }
+        .history-table tr:last-child td { border-bottom: none; }
+        .status-pill {
+            display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+        }
+        .status-pass { background: rgba(74,222,128,0.12); color: #4ADE80; }
+        .status-fail { background: rgba(248,113,113,0.12); color: #F87171; }
+        .empty-state { text-align: center; color: #475569; font-size: 13px; padding: 30px 0; }
+
+        @media (max-width: 700px) {
+            body { padding: 20px; }
+            .navbar { flex-direction: column; align-items: flex-start; gap: 16px; }
+            .nav-links { flex-wrap: wrap; }
+            .week-grid { grid-template-columns: repeat(4, 1fr); }
+            .history-table { font-size: 11px; }
+        }
+    </style>
+    <script>
+        function confirmLogout() {
+            if (confirm("Are you sure you want to logout?")) {
+                window.location.href = "/logout";
+            }
+            return false;
+        }
+    </script>
+</head>
+<body>
+    <div class="navbar">
+        <div class="brand"><div class="logo-box">{AI}</div>AI Coding Mentor</div>
+        <div class="nav-links">
+            <a href="/dashboard"><span class="nav-icon">📊</span>Dashboard</a>
+            <a href="/problems"><span class="nav-icon">📝</span>Problems</a>
+            <a href="/"><span class="nav-icon">🤖</span>AI Mentor</a>
+            <a href="/courses"><span class="nav-icon">📚</span>Courses</a>
+            <a href="/certifications"><span class="nav-icon">🏆</span>Certifications</a>
+            <a href="/progress"><span class="nav-icon">📈</span>Progress</a>
+            <a href="/profile"><span class="nav-icon">👤</span>Profile</a>
+            <a href="#" onclick="return confirmLogout()" class="logout-link"><span class="nav-icon">🚪</span>Logout</a>
+        </div>
+    </div>
+
+    <div class="page-title">Your Progress</div>
+    <div class="page-subtitle">Track your streaks, activity, and coding milestones.</div>
+
+    <div class="grid">
+        <div class="stat-card">
+            <div class="icon icon-orange"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"/></svg></div>
+            <div class="label">Current Streak</div>
+            <div class="value">{{ user.current_streak or 0 }} days</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon icon-blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div class="label">Est. Hours Spent</div>
+            <div class="value">{{ estimated_hours }}h</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon icon-green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+            <div class="label">Accuracy</div>
+            <div class="value {% if accuracy >= 70 %}good{% elif accuracy < 40 %}bad{% endif %}">{{ accuracy }}%</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon icon-purple"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+            <div class="label">Weekly Improvement</div>
+            <div class="value {% if improvement_pct > 0 %}good{% elif improvement_pct < 0 %}bad{% endif %}">{{ "+" if improvement_pct > 0 else "" }}{{ improvement_pct }}%</div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Daily Challenge — This Week
+        </div>
+        <div class="week-grid">
+            {% for day in last_7_days %}
+            <div class="day-cell {% if day.active %}active{% endif %}">
+                <div class="day-name">{{ day.label }}</div>
+                <div class="day-date">{{ day.date }}</div>
+                <div class="day-dot">
+                    {% if day.active %}
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                    {% else %}
+                    {{ day.count }}
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Activity Heatmap
+        </div>
+        <div class="heatmap-outer">
+            <div class="heatmap-daylabels">
+                <div>Sun</div>
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+            </div>
+            <div class="heatmap-scroll">
+                <div class="heatmap-canvas">
+                    {% for month in heatmap_months %}
+                    <div class="heatmap-month">
+                        <div class="heatmap-month-title">{{ month.label }}</div>
+                        <div class="heatmap-weeks">
+                            {% for week in month.weeks %}
+                            <div class="heatmap-week">
+                                {% for day in week %}
+                                    {% if day.count is none %}
+                                    <div class="heatmap-day empty"></div>
+                                    {% else %}
+                                    <div class="heatmap-day level-{% if day.count == 0 %}0{% elif day.count < 3 %}1{% elif day.count < 6 %}2{% elif day.count < 10 %}3{% else %}4{% endif %}" title="{{ day.date }}: {{ day.count }} submission(s)"></div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="heatmap-legend">
+            Less
+            <div class="heatmap-day level-0"></div>
+            <div class="heatmap-day level-1"></div>
+            <div class="heatmap-day level-2"></div>
+            <div class="heatmap-day level-3"></div>
+            <div class="heatmap-day level-4"></div>
+            More
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="2"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.4h7.6z"/></svg>
+            Skill Level
+        </div>
+        <div class="skill-level-badge">{{ skill_level }}</div>
+        <div class="skill-label-row">
+            <span>{{ solved_count }} of {{ total_problems }} problems solved</span>
+            <span>{{ ((solved_count / total_problems * 100) if total_problems > 0 else 0) | round | int }}%</span>
+        </div>
+        <div class="skill-bar-track">
+            <div class="skill-bar-fill" style="width: {{ ((solved_count / total_problems * 100) if total_problems > 0 else 0) }}%;"></div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Coding Statistics
+        </div>
+        <div class="skill-label-row">
+            <span>Accuracy — {{ successful_submissions }} passed / {{ error_submissions }} failed</span>
+            <span>{{ accuracy }}%</span>
+        </div>
+        <div class="accuracy-bar-track">
+            <div class="accuracy-bar-fill" style="width: {{ accuracy }}%; background: {% if accuracy >= 70 %}linear-gradient(90deg, #22C55E, #4ADE80){% elif accuracy >= 40 %}linear-gradient(90deg, #F59E0B, #FBBF24){% else %}linear-gradient(90deg, #EF4444, #F87171){% endif %};"></div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg>
+            Activity — Last 7 Days
+        </div>
+        <div class="chart-row">
+            {% for day in last_7_days %}
+            <div class="chart-bar-wrap">
+                <span class="chart-count">{{ day.count }}</span>
+                <div class="chart-bar" style="height: {{ (day.count * 22) if day.count > 0 else 3 }}px;"></div>
+                <span class="chart-label">{{ day.label }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg>
+            Badges &amp; Milestones
+        </div>
+        <div class="milestones-grid">
+            {% for m in milestones %}
+            <div class="milestone {% if m.achieved %}achieved{% endif %}">
+                <div class="milestone-icon">
+                    {% if m.achieved %}
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    {% else %}
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                    {% endif %}
+                </div>
+                <div>
+                    <div class="milestone-title">{{ m.title }}</div>
+                    <div class="milestone-desc">{{ m.desc }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+            Learning History
+        </div>
+        {% if recent_submissions %}
+        <table class="history-table">
+            <tr>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Code Preview</th>
+            </tr>
+            {% for sub in recent_submissions %}
+            <tr>
+                <td>{{ sub.created_at.strftime('%b %d, %I:%M %p') if sub.created_at else '-' }}</td>
+                <td>
+                    {% if sub.had_error %}
+                    <span class="status-pill status-fail">Failed</span>
+                    {% else %}
+                    <span class="status-pill status-pass">Passed</span>
+                    {% endif %}
+                </td>
+                <td>{{ sub.code[:50] }}{% if sub.code|length > 50 %}...{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <div class="empty-state">No submissions yet. Start coding to build your history!</div>
+        {% endif %}
+    </div>
+
+    <script>
+        window.addEventListener("DOMContentLoaded", function () {
+            var heatmapScroll = document.querySelector(".heatmap-scroll");
+            if (heatmapScroll) {
+                heatmapScroll.scrollLeft = heatmapScroll.scrollWidth;
+            }
+        });
+    </script>
+</body>
+</html>

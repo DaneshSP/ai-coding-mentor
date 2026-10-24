@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>AI Coding Mentor | Certificate</title>
+
+
+<style>
+
+/* =========================================================
+   AI CODING MENTOR
+   CLEAN PROFESSIONAL CERTIFICATE
+   ========================================================= */
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   VARIABLES
+========================================================= */
+
+:root {
+
+    --navy: #101c2d;
+    --navy-light: #182941;
+
+    --gold: #c79a42;
+    --gold-light: #e3c985;
+    --gold-dark: #936b26;
+
+    --purple: #5b2c91;
+
+    --paper: #fbfaf6;
+    --paper-soft: #f6f3eb;
+
+    --text: #252e3d;
+    --muted: #707783;
+
+}
+
+
+/* =========================================================
+   BODY
+========================================================= */
+
+html,
+body {
+
+    width: 100%;
+    min-height: 100%;
+
+}
+
+
+body {
+
+    min-height: 100vh;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 30px;
+
+    background:
+
+        radial-gradient(
+            circle at 20% 20%,
+            rgba(199,154,66,.10),
+            transparent 28%
+        ),
+
+        radial-gradient(
+            circle at 80% 80%,
+            rgba(91,44,145,.08),
+            transparent 28%
+        ),
+
+        #101722;
+
+    font-family:
+        "Segoe UI",
+        Arial,
+        sans-serif;
+
+}
+
+
+/* =========================================================
+   CERTIFICATE
+========================================================= */
+
+.certificate {
+
+    width: 1200px;
+
+    height: 820px;
+
+    position: relative;
+
+    overflow: hidden;
+
+    background:
+
+        radial-gradient(
+            circle at 50% 42%,
+            rgba(199,154,66,.035),
+            transparent 45%
+        ),
+
+        linear-gradient(
+            135deg,
+            var(--paper),
+            #f8f6ef
+        );
+
+    border:
+        10px solid
+        var(--navy);
+
+    box-shadow:
+
+        0 30px 80px
+        rgba(0,0,0,.48);
+
+}
+
+
+/* =========================================================
+   OUTER GOLD BORDER
+========================================================= */
+
+.certificate::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 18px;
+
+    border:
+        2px solid
+        var(--gold);
+
+    pointer-events: none;
+
+    z-index: 20;
+
+}
+
+
+/* =========================================================
+   INNER GOLD BORDER
+========================================================= */
+
+.certificate::after {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 29px;
+
+    border:
+        1px solid
+        rgba(147,107,38,.60);
+
+    pointer-events: none;
+
+    z-index: 20;
+
+}
+
+
+/* =========================================================
+   SUBTLE WATERMARK
+========================================================= */
+
+.watermark {
+
+    position: absolute;
+
+    left: 50%;
+
+    top: 50%;
+
+    transform:
+
+        translate(-50%, -50%)
+        rotate(-18deg);
+
+    font-family:
+        "Segoe UI",
+        Arial,
+        sans-serif;
+
+    font-size: 120px;
+
+    font-weight: 900;
+
+    letter-spacing: 12px;
+
+    color:
+        rgba(16,28,45,.016);
+
+    white-space: nowrap;
+
+    pointer-events: none;
+
+    user-select: none;
+
+    z-index: 0;
+
+}
+
+
+/* =========================================================
+   CORNER DETAILS
+========================================================= */
+
+.corner {
+
+    position: absolute;
+
+    width: 82px;
+
+    height: 82px;
+
+    z-index: 21;
+
+    pointer-events: none;
+
+}
+
+
+.corner::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 62px;
+
+    height: 62px;
+
+    border:
+        2px solid
+        var(--gold);
+
+}
+
+
+.corner::after {
+
+    content: "";
+
+    position: absolute;
+
+    width: 38px;
+
+    height: 38px;
+
+    border:
+        1px solid
+        var(--gold-light);
+
+}
+
+
+/* TOP LEFT */
+
+.corner.tl {
+
+    top: 32px;
+
+    left: 32px;
+
+}
+
+
+.corner.tl::before {
+
+    top: 0;
+
+    left: 0;
+
+    border-width:
+        2px 0 0 2px;
+
+}
+
+
+.corner.tl::after {
+
+    top: 11px;
+
+    left: 11px;
+
+    border-width:
+        1px 0 0 1px;
+
+}
+
+
+/* TOP RIGHT */
+
+.corner.tr {
+
+    top: 32px;
+
+    right: 32px;
+
+    transform:
+        scaleX(-1);
+
+}
+
+
+.corner.tr::before {
+
+    top: 0;
+
+    left: 0;
+
+    border-width:
+        2px 0 0 2px;
+
+}
+
+
+.corner.tr::after {
+
+    top: 11px;
+
+    left: 11px;
+
+    border-width:
+        1px 0 0 1px;
+
+}
+
+
+/* BOTTOM LEFT */
+
+.corner.bl {
+
+    bottom: 32px;
+
+    left: 32px;
+
+    transform:
+        scaleY(-1);
+
+}
+
+
+.corner.bl::before {
+
+    top: 0;
+
+    left: 0;
+
+    border-width:
+        2px 0 0 2px;
+
+}
+
+
+.corner.bl::after {
+
+    top: 11px;
+
+    left: 11px;
+
+    border-width:
+        1px 0 0 1px;
+
+}
+
+
+/* BOTTOM RIGHT */
+
+.corner.br {
+
+    bottom: 32px;
+
+    right: 32px;
+
+    transform:
+        scale(-1);
+
+}
+
+
+.corner.br::before {
+
+    top: 0;
+
+    left: 0;
+
+    border-width:
+        2px 0 0 2px;
+
+}
+
+
+.corner.br::after {
+
+    top: 11px;
+
+    left: 11px;
+
+    border-width:
+        1px 0 0 1px;
+
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.header {
+
+    position: absolute;
+
+    top: 48px;
+
+    left: 0;
+
+    right: 0;
+
+    height: 82px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    z-index: 7;
+
+}
+
+
+/* =========================================================
+   BRAND
+========================================================= */
+
+.brand {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    text-align: center;
+
+}
+
+
+/* =========================================================
+   LOGO
+========================================================= */
+
+.logo-mark {
+
+    width: 38px;
+
+    height: 38px;
+
+    margin-bottom: 7px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    position: relative;
+
+    border-radius: 8px;
+
+    background:
+
+        linear-gradient(
+            145deg,
+            var(--navy),
+            var(--navy-light)
+        );
+
+    border:
+        1px solid
+        var(--gold);
+
+    color:
+        var(--gold-light);
+
+    font-size: 10px;
+
+    font-weight: 900;
+
+    letter-spacing: .5px;
+
+    box-shadow:
+        0 4px 12px
+        rgba(0,0,0,.14);
+
+}
+
+
+.logo-mark::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 5px;
+
+    border:
+        1px solid
+        rgba(227,201,133,.55);
+
+    border-radius: 5px;
+
+}
+
+
+/* =========================================================
+   BRAND NAME
+========================================================= */
+
+.brand-name {
+
+    font-family:
+        "Segoe UI",
+        Arial,
+        sans-serif;
+
+    font-size: 21px;
+
+    font-weight: 800;
+
+    letter-spacing: 2.5px;
+
+    color:
+        var(--navy);
+
+}
+
+
+.brand-name span {
+
+    color:
+        var(--purple);
+
+}
+
+
+/* =========================================================
+   TAGLINE
+========================================================= */
+
+.brand-tagline {
+
+    margin-top: 5px;
+
+    font-size: 8px;
+
+    font-weight: 600;
+
+    letter-spacing: 2.5px;
+
+    color:
+        #796642;
+
+    text-transform: uppercase;
+
+}
+
+
+/* =========================================================
+   CERTIFICATE ID
+========================================================= */
+
+.certificate-meta {
+
+    position: absolute;
+
+    top: 52px;
+
+    right: 62px;
+
+    width: 125px;
+
+    text-align: center;
+
+    z-index: 8;
+
+}
+
+
+.meta-label {
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    letter-spacing: 1.4px;
+
+    color:
+        #626a74;
+
+    text-transform: uppercase;
+
+}
+
+
+.meta-id {
+
+    margin-top: 4px;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing: .6px;
+
+    color:
+        var(--purple);
+
+    word-break: break-word;
+
+}
+
+
+.qr-box {
+
+    width: 72px;
+
+    height: 72px;
+
+    margin:
+        8px auto 0;
+
+    padding: 4px;
+
+    background:
+        #ffffff;
+
+    border:
+        1px solid
+        var(--gold);
+
+    box-shadow:
+        0 4px 12px
+        rgba(0,0,0,.08);
+
+}
+
+
+.qr-code {
+
+    display: block;
+
+    width: 100%;
+
+    height: 100%;
+
+}
+
+
+.qr-label {
+
+    margin-top: 4px;
+
+    font-size: 6.5px;
+
+    font-weight: 800;
+
+    letter-spacing: 1px;
+
+    color:
+        #69707a;
+
+    text-transform: uppercase;
+
+}
+
+
+/* =========================================================
+   MAIN CONTENT
+========================================================= */
+
+.main-content {
+
+    position: absolute;
+
+    top: 150px;
+
+    left: 150px;
+
+    right: 150px;
+
+    bottom: 175px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    text-align: center;
+
+    z-index: 5;
+
+}
+
+
+/* =========================================================
+   TITLE
+========================================================= */
+
+.certificate-title {
+
+    font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+    font-size: 63px;
+
+    font-weight: 500;
+
+    line-height: 1;
+
+    letter-spacing: 5px;
+
+    color:
+        var(--navy);
+
+    text-transform: uppercase;
+
+}
+
+
+/* =========================================================
+   SUBTITLE
+========================================================= */
+
+.subtitle {
+
+    margin-top: 8px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 13px;
+
+    font-size: 17px;
+
+    font-weight: 700;
+
+    letter-spacing: 4px;
+
+    color:
+        var(--gold-dark);
+
+    text-transform: uppercase;
+
+}
+
+
+.subtitle::before,
+.subtitle::after {
+
+    content: "";
+
+    width: 70px;
+
+    height: 1px;
+
+    background:
+        var(--gold);
+
+}
+
+
+/* =========================================================
+   PRESENTED
+========================================================= */
+
+.presented {
+
+    margin-top: 33px;
+
+    font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+    font-size: 17px;
+
+    font-style: italic;
+
+    color:
+        #626a74;
+
+}
+
+
+/* =========================================================
+   RECIPIENT NAME
+========================================================= */
+
+.recipient-name {
+
+    margin-top: 5px;
+
+    min-width: 410px;
+
+    max-width: 720px;
+
+    padding:
+        0 30px
+        7px;
+
+    border-bottom:
+        1px solid
+        var(--gold);
+
+    font-family:
+        "Brush Script MT",
+        "Segoe Script",
+        cursive;
+
+    font-size: 54px;
+
+    font-style: italic;
+
+    line-height: 1.1;
+
+    color:
+        var(--purple);
+
+    white-space: nowrap;
+
+}
+
+
+/* =========================================================
+   COMPLETION
+========================================================= */
+
+.completion-text {
+
+    margin-top: 16px;
+
+    font-size: 15px;
+
+    color:
+        var(--text);
+
+}
+
+
+/* =========================================================
+   COURSE
+========================================================= */
+
+.program-name {
+
+    margin-top: 6px;
+
+    font-size: 22px;
+
+    font-weight: 800;
+
+    letter-spacing: 1.5px;
+
+    color:
+        var(--purple);
+
+    text-transform: uppercase;
+
+}
+
+
+/* =========================================================
+   DESCRIPTION
+========================================================= */
+
+.description {
+
+    max-width: 650px;
+
+    margin-top: 10px;
+
+    font-size: 12px;
+
+    line-height: 1.55;
+
+    color:
+        #626974;
+
+}
+
+
+/* =========================================================
+   ACHIEVEMENT ROW
+========================================================= */
+
+.achievement-row {
+
+    width: 600px;
+
+    margin-top: 16px;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 9px;
+
+}
+
+
+.achievement-item {
+
+    height: 48px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background:
+        rgba(255,255,255,.60);
+
+    border:
+        1px solid
+        rgba(199,154,66,.55);
+
+}
+
+
+.achievement-value {
+
+    font-size: 11px;
+
+    font-weight: 800;
+
+    color:
+        var(--navy);
+
+}
+
+
+.achievement-label {
+
+    margin-top: 3px;
+
+    font-size: 6.5px;
+
+    font-weight: 700;
+
+    letter-spacing: 1px;
+
+    color:
+        #777e88;
+
+    text-transform: uppercase;
+
+}
+
+
+/* =========================================================
+   SEAL
+========================================================= */
+
+.seal {
+
+    position: absolute;
+
+    left: 50%;
+
+    bottom: 145px;
+
+    transform:
+        translateX(-50%);
+
+    width: 76px;
+
+    height: 76px;
+
+    border-radius: 50%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    text-align: center;
+
+    padding: 12px;
+
+    background:
+
+        radial-gradient(
+            circle,
+            var(--navy) 0 48%,
+            var(--gold) 49% 56%,
+            var(--navy) 57% 65%,
+            var(--gold) 66% 68%,
+            transparent 69%
+        );
+
+    color:
+        white;
+
+    font-size: 6.5px;
+
+    font-weight: 800;
+
+    line-height: 1.4;
+
+    letter-spacing: .8px;
+
+    z-index: 9;
+
+    box-shadow:
+        0 5px 14px
+        rgba(0,0,0,.14);
+
+}
+
+
+/* =========================================================
+   BOTTOM INFORMATION
+========================================================= */
+
+.certificate-bottom {
+
+    position: absolute;
+
+    left: 100px;
+
+    right: 100px;
+
+    bottom: 82px;
+
+    height: 83px;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    column-gap: 70px;
+
+    align-items: end;
+
+    z-index: 8;
+
+}
+
+
+/* =========================================================
+   COMMON BOTTOM SECTIONS
+========================================================= */
+
+.date-section,
+.signature-section,
+.verification-section {
+
+    height: 76px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: flex-end;
+
+    text-align: center;
+
+}
+
+
+/* =========================================================
+   DATE
+========================================================= */
+
+.date {
+
+    height: 27px;
+
+    display: flex;
+
+    align-items: flex-end;
+
+    justify-content: center;
+
+    padding-bottom: 6px;
+
+    border-bottom:
+        1px solid
+        #555d67;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    color:
+        var(--text);
+
+}
+
+
+/* =========================================================
+   SIGNATURE
+========================================================= */
+
+.signature {
+
+    height: 42px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding-bottom: 2px;
+
+    border-bottom:
+        1px solid
+        #555d67;
+
+    font-family:
+        "Brush Script MT",
+        "Segoe Script",
+        cursive;
+
+    font-size: 40px;
+
+    font-style: italic;
+
+    color:
+        var(--navy);
+
+}
+
+
+/* =========================================================
+   LABEL
+========================================================= */
+
+.label-bottom {
+
+    margin-top: 6px;
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    letter-spacing: 1.3px;
+
+    color:
+        #666d77;
+
+    text-transform: uppercase;
+
+}
+
+
+/* =========================================================
+   SIGNATURE ROLE
+========================================================= */
+
+.signature-role {
+
+    margin-top: 2px;
+
+    font-size: 7px;
+
+    letter-spacing: .9px;
+
+    color:
+        #858b93;
+
+    text-transform: uppercase;
+
+}
+
+
+/* =========================================================
+   VERIFICATION
+========================================================= */
+
+.verification-title {
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    letter-spacing: 1.2px;
+
+    color:
+        var(--navy);
+
+    text-transform: uppercase;
+
+}
+
+
+.verification-text {
+
+    margin-top: 5px;
+
+    font-size: 7.5px;
+
+    line-height: 1.45;
+
+    color:
+        #777e87;
+
+}
+
+
+.verification-id {
+
+    margin-top: 3px;
+
+    font-size: 7.5px;
+
+    font-weight: 800;
+
+    letter-spacing: .5px;
+
+    color:
+        var(--purple);
+
+}
+
+
+/* =========================================================
+   SECURITY MICROTEXT
+========================================================= */
+
+.security-line {
+
+    position: absolute;
+
+    left: 90px;
+
+    right: 90px;
+
+    bottom: 66px;
+
+    text-align: center;
+
+    font-family: monospace;
+
+    font-size: 4.5px;
+
+    letter-spacing: 1.7px;
+
+    color:
+        rgba(16,28,45,.30);
+
+    white-space: nowrap;
+
+    z-index: 7;
+
+}
+
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.footer {
+
+    position: absolute;
+
+    left: 0;
+
+    right: 0;
+
+    bottom: 0;
+
+    height: 57px;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    align-items: center;
+
+    padding:
+        0 80px;
+
+    background:
+
+        linear-gradient(
+            90deg,
+            var(--navy),
+            var(--navy-light),
+            var(--navy)
+        );
+
+    z-index: 10;
+
+}
+
+
+/* =========================================================
+   FOOTER ITEM
+========================================================= */
+
+.footer-item {
+
+    height: 32px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    text-align: center;
+
+    border-right:
+        1px solid
+        rgba(255,255,255,.18);
+
+}
+
+
+.footer-item:last-child {
+
+    border-right:
+        none;
+
+}
+
+
+.footer-title {
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    letter-spacing: 1.1px;
+
+    color:
+        var(--gold-light);
+
+    text-transform: uppercase;
+
+}
+
+
+.footer-text {
+
+    margin-top: 3px;
+
+    font-size: 6.5px;
+
+    color:
+        rgba(255,255,255,.68);
+
+    letter-spacing: .25px;
+
+}
+
+
+/* =========================================================
+   PRINT
+========================================================= */
+
+@page {
+
+    size: A4 landscape;
+
+    margin: 0;
+
+}
+
+
+@media print {
+
+    html,
+    body {
+
+        width: 297mm;
+
+        height: 210mm;
+
+        margin: 0;
+
+        padding: 0;
+
+        background:
+            white;
+
+        overflow: hidden;
+
+    }
+
+
+    body {
+
+        display: block;
+
+    }
+
+
+    .certificate {
+
+        width: 297mm;
+
+        height: 210mm;
+
+        margin: 0;
+
+        border-width: 3mm;
+
+        box-shadow:
+            none;
+
+        page-break-after:
+            avoid;
+
+        page-break-inside:
+            avoid;
+
+    }
+
+}
+
+
+/* =========================================================
+   SCREEN RESPONSIVENESS
+========================================================= */
+
+@media screen and (max-width: 1250px) {
+
+    body {
+
+        justify-content:
+            flex-start;
+
+        align-items:
+            flex-start;
+
+        overflow-x:
+            auto;
+
+    }
+
+
+    .certificate {
+
+        flex-shrink:
+            0;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="certificate">
+
+
+    <!-- =====================================================
+         SUBTLE WATERMARK
+    ====================================================== -->
+
+    <div class="watermark">
+        AI CODING MENTOR
+    </div>
+
+
+    <!-- =====================================================
+         CORNERS
+    ====================================================== -->
+
+    <div class="corner tl"></div>
+
+    <div class="corner tr"></div>
+
+    <div class="corner bl"></div>
+
+    <div class="corner br"></div>
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <header class="header">
+
+        <div class="brand">
+
+
+            <div class="logo-mark">
+                AI
+            </div>
+
+
+            <div class="brand-name">
+
+                AI
+                <span>CODING MENTOR</span>
+
+            </div>
+
+
+            <div class="brand-tagline">
+
+                Learn • Practice • Grow
+
+            </div>
+
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         CERTIFICATE ID + QR
+    ====================================================== -->
+
+    <div class="certificate-meta">
+
+
+        <div class="meta-label">
+
+            Certificate ID
+
+        </div>
+
+
+        <div class="meta-id">
+
+            {{ certificate_id }}
+
+        </div>
+
+
+        <div class="qr-box">
+
+            <img
+                class="qr-code"
+                src="https://api.qrserver.com/v1/create-qr-code/?size=90x90&margin=1&data={{ verify_url | urlencode }}"
+                alt="Scan to verify certificate"
+            >
+
+        </div>
+
+
+        <div class="qr-label">
+
+            Scan to Verify
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+
+    <main class="main-content">
+
+
+        <div class="certificate-title">
+
+            Certificate
+
+        </div>
+
+
+        <div class="subtitle">
+
+            Of Achievement
+
+        </div>
+
+
+        <div class="presented">
+
+            This is to proudly certify that
+
+        </div>
+
+
+        <div class="recipient-name">
+
+            {{ user_name }}
+
+        </div>
+
+
+        <div class="completion-text">
+
+            has successfully completed the
+
+        </div>
+
+
+        <div class="program-name">
+
+            {{ course_title }}
+
+        </div>
+
+
+        <div class="description">
+
+            For demonstrating dedication, problem-solving ability,
+            coding proficiency, and consistent progress through
+            AI-powered learning and practical coding challenges.
+
+        </div>
+
+
+        <!-- =================================================
+             ACHIEVEMENT INFORMATION
+        ================================================== -->
+
+        <div class="achievement-row">
+
+
+            <div class="achievement-item">
+
+                <div class="achievement-value">
+
+                    {{ duration | default("Self-Paced") }}
+
+                </div>
+
+                <div class="achievement-label">
+
+                    Learning Duration
+
+                </div>
+
+            </div>
+
+
+            <div class="achievement-item">
+
+                <div class="achievement-value">
+
+                    {{ score | default("Completed") }}
+
+                </div>
+
+                <div class="achievement-label">
+
+                    Achievement
+
+                </div>
+
+            </div>
+
+
+            <div class="achievement-item">
+
+                <div class="achievement-value">
+
+                    {{ issue_date }}
+
+                </div>
+
+                <div class="achievement-label">
+
+                    Completion Date
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+    </main>
+
+
+    <!-- =====================================================
+         OFFICIAL SEAL
+    ====================================================== -->
+
+    <div class="seal">
+
+        AI CODING<br>
+        MENTOR<br>
+        VERIFIED
+
+    </div>
+
+
+    <!-- =====================================================
+         BOTTOM INFORMATION
+    ====================================================== -->
+
+    <div class="certificate-bottom">
+
+
+        <!-- DATE -->
+
+        <div class="date-section">
+
+
+            <div class="date">
+
+                {{ issue_date }}
+
+            </div>
+
+
+            <div class="label-bottom">
+
+                Date of Completion
+
+            </div>
+
+
+        </div>
+
+
+        <!-- SIGNATURE -->
+
+        <div class="signature-section">
+
+
+            <div class="signature">
+
+                DIP
+
+            </div>
+
+
+            <div class="label-bottom">
+
+                Program Director
+
+            </div>
+
+
+            <div class="signature-role">
+
+                Authorized Signature
+
+            </div>
+
+
+        </div>
+
+
+        <!-- VERIFICATION -->
+
+        <div class="verification-section">
+
+
+            <div class="verification-title">
+
+                Certificate Verification
+
+            </div>
+
+
+            <div class="verification-text">
+
+                Scan the QR code to verify the
+                authenticity of this certificate.
+
+            </div>
+
+
+            <div class="verification-id">
+
+                ID: {{ certificate_id }}
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =====================================================
+         SECURITY MICROTEXT
+    ====================================================== -->
+
+    <div class="security-line">
+
+        AI CODING MENTOR • AUTHENTIC DIGITAL CERTIFICATE •
+        {{ certificate_id }} • VERIFIED CREDENTIAL •
+        AI CODING MENTOR
+
+    </div>
+
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+
+    <footer class="footer">
+
+
+        <div class="footer-item">
+
+            <div class="footer-title">
+
+                AI-Powered Learning
+
+            </div>
+
+            <div class="footer-text">
+
+                Smart • Adaptive • Personal
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-item">
+
+            <div class="footer-title">
+
+                Practice • Solve • Improve
+
+            </div>
+
+            <div class="footer-text">
+
+                Real Problems • Real Growth
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-item">
+
+            <div class="footer-title">
+
+                Verified Achievement
+
+            </div>
+
+            <div class="footer-text">
+
+                Track • Analyze • Master
+
+            </div>
+
+        </div>
+
+
+    </footer>
+
+
+</div>
+
+
+</body>
+</html>
+```

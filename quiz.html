@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quiz - AI Coding Mentor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: #070A0F; min-height: 100vh; color: #F8FAFC; padding: 32px 56px; }
+        a { color: inherit; text-decoration: none; }
+
+        .navbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid #1E293B; }
+        .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+        .logo-box { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #3B82F6, #8B5CF6); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; }
+        .nav-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.nav-links a { color: #94A3B8; font-size: 12px; font-weight: 500; padding: 8px 14px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 3px; transition: all 0.2s; border: 1px solid #1E293B; }
+.nav-icon { font-size: 17px; }
+        .nav-links a:hover { color: #F8FAFC; background: rgba(255,255,255,0.05); border-color: #334155; }
+        .nav-links a.logout-link:hover { color: #FCA5A5; background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); }
+
+        .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #64748B; margin-bottom: 20px; }
+        .back-link:hover { color: #94A3B8; }
+
+        .quiz-wrap { max-width: 720px; margin: 0 auto; }
+
+        .quiz-header { text-align: center; margin-bottom: 28px; }
+        .quiz-title { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+        .quiz-subtitle { font-size: 13.5px; color: #64748B; }
+
+        .progress-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12.5px; color: #94A3B8; }
+        .progress-track { height: 8px; background: #1E293B; border-radius: 5px; overflow: hidden; margin-bottom: 30px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #3B82F6, #8B5CF6); border-radius: 5px; transition: width 0.3s ease; }
+
+        /* ===== TIMER (highlighted) ===== */
+        .timer-box {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-weight: 800; font-size: 18px; letter-spacing: 1px;
+            color: #FFFFFF;
+            background: linear-gradient(135deg, rgba(59,130,246,0.25), rgba(139,92,246,0.25));
+            border: 2px solid #6366F1;
+            padding: 8px 18px; border-radius: 12px;
+            box-shadow: 0 0 16px rgba(99,102,241,0.55);
+            font-variant-numeric: tabular-nums;
+        }
+        .timer-box.warning {
+            color: #FFFFFF;
+            background: rgba(239,68,68,0.3);
+            border-color: #EF4444;
+            box-shadow: 0 0 20px rgba(239,68,68,0.75);
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse { 50% { opacity: 0.6; transform: scale(1.05); } }
+
+        .question-card { background: #0B0F16; border: 1px solid #1E293B; border-radius: 16px; padding: 32px; }
+        .question-number { font-size: 12px; font-weight: 700; color: #818CF8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .question-text { font-size: 18px; font-weight: 600; line-height: 1.5; margin-bottom: 26px; }
+
+        .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+        .option {
+            border: 1.5px solid #1E293B; border-radius: 12px; padding: 15px 18px; cursor: pointer;
+            display: flex; align-items: center; gap: 14px; transition: all 0.15s ease; background: #0A0E14;
+        }
+        .option:hover { border-color: #334155; background: #0D1219; }
+        .option.selected { border-color: #6366F1; background: rgba(99,102,241,0.08); }
+        .option-letter {
+            width: 28px; height: 28px; border-radius: 8px; background: #1E293B; color: #94A3B8;
+            display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; flex-shrink: 0;
+        }
+        .option.selected .option-letter { background: #6366F1; color: white; }
+        .option-text { font-size: 14px; color: #E2E8F0; }
+
+        .quiz-actions { display: flex; justify-content: space-between; }
+        .nav-quiz-btn { padding: 12px 24px; border-radius: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer; border: none; }
+        .btn-back { background: #0B0F16; color: #94A3B8; border: 1px solid #1E293B !important; }
+        .btn-back:hover { border-color: #334155 !important; }
+        .btn-next { background: linear-gradient(135deg, #3B82F6, #6366F1, #8B5CF6); color: white; }
+        .btn-next:hover { filter: brightness(1.08); }
+        .btn-next:disabled { opacity: 0.5; cursor: default; }
+
+        .results-card { background: #0B0F16; border: 1px solid #1E293B; border-radius: 20px; padding: 48px; text-align: center; display: none; }
+        .result-icon { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; }
+        .result-icon.pass { background: rgba(74,222,128,0.12); border: 2px solid rgba(74,222,128,0.35); color: #4ADE80; }
+        .result-icon.fail { background: rgba(248,113,113,0.12); border: 2px solid rgba(248,113,113,0.35); color: #F87171; }
+        .result-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+        .result-score { font-size: 15px; color: #94A3B8; margin-bottom: 30px; }
+        .result-score span { color: #F8FAFC; font-weight: 700; }
+        .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .cert-btn {
+            background: linear-gradient(135deg, #FBBF24, #F59E0B); color: #1a1305; padding: 13px 26px;
+            border-radius: 10px; font-weight: 700; font-size: 13.5px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+        }
+        .cert-btn:disabled { opacity: 0.6; cursor: default; }
+        .retry-btn { background: #0B0F16; color: #94A3B8; border: 1px solid #1E293B; padding: 13px 26px; border-radius: 10px; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: #475569; }
+
+        /* ===== PROCTORING ===== */
+        .rules-list { list-style: none; text-align: left; max-width: 460px; margin: 0 auto 28px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: #CBD5E1; }
+        .rules-list li { background: #0A0E14; border: 1px solid #1E293B; border-radius: 10px; padding: 11px 14px; }
+        .start-error { color: #F87171; font-size: 13.5px; font-weight: 600; margin-bottom: 18px; display: none; }
+
+        .warn-banner {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: #DC2626; color: #fff; font-weight: 700; font-size: 15px;
+            text-align: center; padding: 16px 20px;
+            box-shadow: 0 6px 30px rgba(220,38,38,0.6);
+            transform: translateY(-110%); transition: transform 0.3s ease;
+        }
+        .warn-banner.show { transform: translateY(0); }
+
+        .cam-box {
+            position: fixed; right: 20px; bottom: 20px; width: 230px; z-index: 900;
+            background: #0B0F16; border: 2px solid #22C55E; border-radius: 14px; overflow: hidden;
+            box-shadow: 0 0 18px rgba(34,197,94,0.35); transition: all 0.2s;
+        }
+        .cam-box.bad { border-color: #EF4444; box-shadow: 0 0 22px rgba(239,68,68,0.8); }
+        .cam-box video { width: 100%; height: 165px; object-fit: cover; display: block; transform: scaleX(-1); background: #000; }
+        .cam-status { padding: 7px 10px; font-size: 12.5px; font-weight: 700; color: #4ADE80; text-align: center; }
+        .cam-status.bad { color: #F87171; }
+        .cam-meta { display: flex; justify-content: space-between; padding: 0 10px 8px; font-size: 11.5px; font-weight: 600; color: #94A3B8; }
+        .cam-meta .bad { color: #F87171; }
+        .lock-timer { font-size: 42px; font-weight: 800; color: #F87171; letter-spacing: 2px; margin: 6px 0 12px; font-variant-numeric: tabular-nums; }
+        .cam-break { padding: 0 10px 9px; font-size: 11px; font-weight: 600; color: #64748B; text-align: center; }
+    </style>
+    <script>
+        function confirmLogout() {
+            if (confirm("Are you sure you want to logout?")) {
+                window.location.href = "/logout";
+            }
+            return false;
+        }
+    </script>
+</head>
+<body>
+    <div class="navbar">
+        <div class="brand"><div class="logo-box">{AI}</div>AI Coding Mentor</div>
+        <div class="nav-links">
+            <a href="/dashboard"><span class="nav-icon">📊</span>Dashboard</a>
+            <a href="/problems"><span class="nav-icon">📝</span>Problems</a>
+            <a href="/"><span class="nav-icon">🤖</span>AI Mentor</a>
+            <a href="/courses"><span class="nav-icon">📚</span>Courses</a>
+            <a href="/certifications"><span class="nav-icon">🏆</span>Certifications</a>
+            <a href="/progress"><span class="nav-icon">📈</span>Progress</a>
+            <a href="/profile"><span class="nav-icon">👤</span>Profile</a>
+            <a href="#" onclick="return confirmLogout()" class="logout-link"><span class="nav-icon">🚪</span>Logout</a>
+        </div>
+    </div>
+
+    <a href="/courses/{{ course.id }}" class="back-link">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back to Syllabus
+    </a>
+
+    <div class="quiz-wrap">
+        {% if not questions %}
+        <div class="empty-state">No quiz questions available for this course yet.</div>
+        {% elif already_certified %}
+        <div class="results-card" style="display:block;">
+            <div class="result-icon pass">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg>
+            </div>
+            <div class="result-title">Already Certified!</div>
+            <div class="result-score">You've already earned the certificate for {{ course.title }}.</div>
+            <div class="result-actions">
+                <a href="/certifications" class="cert-btn">View My Certificates</a>
+            </div>
+        </div>
+        {% else %}
+
+        <!-- ===== START SCREEN (camera + mic permission) ===== -->
+        <div class="results-card" id="startSection" style="display:block;">
+            <div class="result-title" style="margin-bottom:6px;">{{ course.title }} Quiz</div>
+            <div class="result-score" style="margin-bottom:22px;">This is a proctored quiz. Please read the rules before you begin.</div>
+            <ul class="rules-list">
+                <li>⏱ You have <b>5 minutes</b> to finish the quiz.</li>
+                <li>📷 Your <b>camera</b> and 🎤 <b>microphone</b> must stay on.</li>
+                <li>🙂 Only <b>one person</b> must be visible, all the time.</li>
+                <li>🔇 Keep the room <b>quiet</b>. Do not talk.</li>
+                <li>🚫 Do <b>not switch tabs</b> or windows.</li>
+                <li>⚠ You get <b>2 warnings</b>. After that, the quiz is <b>terminated</b>.</li>
+            </ul>
+            <div class="start-error" id="startError"></div>
+            <div class="result-actions">
+                <button class="cert-btn" id="startBtn" onclick="startQuiz()">🎥 Allow Camera &amp; Mic and Start Quiz</button>
+            </div>
+        </div>
+
+        <!-- ===== LOCK SCREEN (shown for 5 hours after failing) ===== -->
+        <div class="results-card" id="lockSection">
+            <div class="result-icon fail">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div class="result-title">Quiz Locked</div>
+            <div class="result-score" style="margin-bottom:8px;">You did not pass your last attempt. You can retake this quiz after 5 hours.</div>
+            <div class="lock-timer" id="lockTimer">05:00:00</div>
+            <div class="result-score" id="lockOpenAt" style="margin-bottom:26px;"></div>
+            <div class="result-actions">
+                <a href="/courses/{{ course.id }}" class="retry-btn">Back to Syllabus</a>
+            </div>
+        </div>
+
+        <div id="quizSection" style="display:none;">
+            <div class="quiz-header">
+                <div class="quiz-title">{{ course.title }} Quiz</div>
+                <div class="quiz-subtitle">Answer all questions correctly within 5 minutes to earn your certificate.</div>
+            </div>
+
+            <div class="progress-row">
+                <span id="progressText">Question 1 of {{ questions|length }}</span>
+                <span class="timer-box" id="timerBox">⏱ <span id="timerText">05:00</span></span>
+                <span id="progressPct">0%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-number" id="qNumber">Question 1</div>
+                <div class="question-text" id="qText">Loading question...</div>
+                <div class="options" id="optionsContainer"></div>
+
+                <div class="quiz-actions">
+                    <button class="nav-quiz-btn btn-back" id="backBtn" onclick="prevQuestion()">← Back</button>
+                    <button class="nav-quiz-btn btn-next" id="nextBtn" onclick="nextQuestion()" disabled>Next →</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-card" id="resultsSection">
+            <div class="result-icon" id="resultIcon">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="resultIconSvg"></svg>
+            </div>
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-score" id="resultScore"></div>
+            <div class="result-actions" id="resultActions"></div>
+        </div>
+
+        <!-- Red warning banner -->
+        <div class="warn-banner" id="warnBanner"><span id="warnText"></span></div>
+
+        <!-- Live camera preview -->
+        <div class="cam-box" id="camBox" style="display:none;">
+            <video id="camVideo" autoplay muted playsinline></video>
+            <div class="cam-status" id="camStatus">Starting camera...</div>
+            <div class="cam-meta">
+                <span id="micStatus">🎤 Mic on</span>
+                <span id="warnCount">Warnings: 0/2</span>
+            </div>
+            <div class="cam-break" id="camBreak">Tab: 0 · Face: 0 · Sound: 0</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        const questions = [
+            {% for q in questions %}
+            { id: {{ q.id }}, text: {{ q.question | tojson }}, options: [{{ q.option_a | tojson }}, {{ q.option_b | tojson }}, {{ q.option_c | tojson }}, {{ q.option_d | tojson }}] },
+            {% endfor %}
+        ];
+        const courseId = {{ course.id }};
+
+        let currentQ = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+
+        /* ===================== 5-HOUR LOCK AFTER FAILING ===================== */
+        const LOCK_HOURS = 5;
+        const lockKey = "quiz_locked_until_" + courseId;
+        // Optional: your Flask route can pass locked_until (epoch milliseconds) to enforce this on the server
+        const serverLockedUntil = Number("{{ locked_until | default(0) }}") || 0;
+        let lockInterval = null;
+
+        function getLockedUntil() {
+            const local = parseInt(localStorage.getItem(lockKey), 10) || 0;
+            return Math.max(local, serverLockedUntil);
+        }
+
+        function setQuizLock() {
+            localStorage.setItem(lockKey, Date.now() + LOCK_HOURS * 3600 * 1000);
+        }
+
+        function openAtText() {
+            return new Date(Date.now() + LOCK_HOURS * 3600 * 1000).toLocaleString();
+        }
+
+        function formatHMS(ms) {
+            const total = Math.max(0, Math.ceil(ms / 1000));
+            const h = String(Math.floor(total / 3600)).padStart(2, "0");
+            const m = String(Math.floor((total % 3600) / 60)).padStart(2, "0");
+            const sec = String(total % 60).padStart(2, "0");
+            return h + ":" + m + ":" + sec;
+        }
+
+        function showLockScreen() {
+            const until = getLockedUntil();
+            document.getElementById("startSection").style.display = "none";
+            document.getElementById("quizSection").style.display = "none";
+            document.getElementById("lockSection").style.display = "block";
+            document.getElementById("lockOpenAt").innerText = "Quiz opens again at " + new Date(until).toLocaleString();
+
+            function tick() {
+                const remaining = until - Date.now();
+                if (remaining <= 0) {
+                    clearInterval(lockInterval);
+                    localStorage.removeItem(lockKey);
+                    document.getElementById("lockSection").style.display = "none";
+                    document.getElementById("startSection").style.display = "block";
+                    return;
+                }
+                document.getElementById("lockTimer").innerText = formatHMS(remaining);
+            }
+            tick();
+            clearInterval(lockInterval);
+            lockInterval = setInterval(tick, 1000);
+        }
+
+        /* ===================== TIMER ===================== */
+        const QUIZ_DURATION = 5 * 60;                 // 5 minutes (in seconds)
+        const timerKey = "quiz_end_time_" + courseId; // saved so refresh doesn't reset the timer
+        let timerInterval = null;
+        let quizSubmitted = false;
+
+        function startTimer() {
+            let endTime = parseInt(localStorage.getItem(timerKey), 10);
+
+            if (!endTime) {
+                endTime = Date.now() + QUIZ_DURATION * 1000;
+                localStorage.setItem(timerKey, endTime);
+            }
+
+            function tick() {
+                const remaining = Math.max(0, Math.round((endTime - Date.now()) / 1000));
+                const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+                const s = String(remaining % 60).padStart(2, "0");
+                document.getElementById("timerText").innerText = m + ":" + s;
+
+                if (remaining <= 60) {
+                    document.getElementById("timerBox").classList.add("warning");
+                }
+
+                if (remaining <= 0) {
+                    clearInterval(timerInterval);
+                    submitQuiz(true); // time is over -> auto submit
+                }
+            }
+
+            tick();
+            timerInterval = setInterval(tick, 1000);
+        }
+
+        /* ===================== PROCTORING ===================== */
+// ALL violation types (tab switch, face missing, multiple people, sound)
+// share ONE warning counter: 2 warnings, then the next violation terminates the quiz.
+const MAX_WARNINGS = 2;
+const NO_FACE_HOLD_MS = 2000;       // no face for 2s      = violation
+const MULTI_FACE_HOLD_MS = 2000;    // 2+ people for 2s    = violation
+const NOISE_HOLD_MS = 800;          // loud sound for 0.8s = violation
+const VIOLATION_COOLDOWN_MS = 5000; // same violation can't repeat within 5s
+const NOISE_SENSITIVITY = 2;        // lower number = more sensitive to sound
+const MIN_NOISE_LEVEL = 0.05;       // lower number = more sensitive to sound
+
+let violations = 0;                 // TOTAL warnings (all types together)
+const counts = { tab: 0, face: 0, sound: 0 };
+let proctorActive = false;
+let mediaStream = null;
+let audioCtx = null;
+let faceDetector = null;
+let faceInterval = null;
+let audioInterval = null;
+let bannerTimeout = null;
+let faceBad = false;
+let micBad = false;
+const lastFired = {};
+
+function canFire(type, cooldown) {
+    const now = Date.now();
+    if (lastFired[type] && now - lastFired[type] < cooldown) return false;
+    lastFired[type] = now;
+    return true;
+}
+
+function refreshCamBox() {
+    document.getElementById("camBox").classList.toggle("bad", faceBad || micBad);
+}
+
+function setCamStatus(text, bad) {
+    const el = document.getElementById("camStatus");
+    el.innerText = text;
+    el.classList.toggle("bad", bad);
+    faceBad = bad;
+    refreshCamBox();
+}
+
+function setMicStatus(text, bad) {
+    const el = document.getElementById("micStatus");
+    el.innerText = text;
+    el.classList.toggle("bad", bad);
+    micBad = bad;
+    refreshCamBox();
+}
+
+function showWarning(message) {
+    const banner = document.getElementById("warnBanner");
+    document.getElementById("warnText").innerText = message;
+    banner.classList.add("show");
+    clearTimeout(bannerTimeout);
+    bannerTimeout = setTimeout(() => banner.classList.remove("show"), 6000);
+}
+
+// type = "tab" | "face" | "sound"
+function addViolation(type, reason) {
+    if (!proctorActive || quizSubmitted) return;
+
+    violations++;          // every type adds to the same total
+    counts[type]++;
+
+    // Crossed the limit -> terminate
+    if (violations > MAX_WARNINGS) {
+        terminateQuiz(reason);
+        return;
+    }
+
+    document.getElementById("warnCount").innerText = "Warnings: " + violations + "/" + MAX_WARNINGS;
+    document.getElementById("warnCount").classList.add("bad");
+    document.getElementById("camBreak").innerText =
+        "Tab: " + counts.tab + " · Face: " + counts.face + " · Sound: " + counts.sound;
+
+    let msg = "⚠ WARNING " + violations + " of " + MAX_WARNINGS + ": " + reason;
+    if (violations === MAX_WARNINGS) {
+        msg += " This was your LAST warning. Any more violation (tab, face or sound) will terminate the quiz.";
+    }
+    showWarning(msg);
+}
+
+function stopProctoring() {
+    proctorActive = false;
+    clearInterval(faceInterval);
+    clearInterval(audioInterval);
+    if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+    }
+    if (audioCtx) {
+        try { audioCtx.close(); } catch (e) {}
+        audioCtx = null;
+    }
+    document.getElementById("camBox").style.display = "none";
+}
+
+function terminateQuiz(reason) {
+    if (quizSubmitted) return;
+    quizSubmitted = true;
+    clearInterval(timerInterval);
+    localStorage.removeItem(timerKey);
+    setQuizLock();                      // failed -> quiz locked for 5 hours
+    stopProctoring();
+    clearTimeout(bannerTimeout);
+    document.getElementById("warnBanner").classList.remove("show");
+
+    document.getElementById("quizSection").style.display = "none";
+    document.getElementById("resultsSection").style.display = "block";
+
+    const icon = document.getElementById("resultIcon");
+    icon.className = "result-icon fail";
+    document.getElementById("resultIconSvg").innerHTML = '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';
+    document.getElementById("resultTitle").innerText = "Quiz Terminated";
+    document.getElementById("resultScore").innerHTML =
+        "Your quiz was terminated because you crossed the warning limit.<br><br>"
+        + "<span>Tab switches: " + counts.tab + " · Face issues: " + counts.face + " · Sound: " + counts.sound + "</span><br><br>"
+        + "<span>Last reason: " + reason + "</span><br><br>"
+        + "🔒 You can retake this quiz after 5 hours (" + openAtText() + ").";
+    document.getElementById("resultActions").innerHTML =
+        '<a href="/courses/' + courseId + '" class="retry-btn">Back to Syllabus</a>';
+}
+
+/* ---- 1. Tab / window switching ---- */
+function tabViolation() {
+    if (!proctorActive || quizSubmitted) return;
+    if (canFire("tab", 2000)) {
+        addViolation("tab", "You switched to another tab or window. Do not leave the quiz page.");
+    }
+}
+
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) tabViolation();
+});
+window.addEventListener("blur", tabViolation);
+
+/* ---- 2. Face detection (MediaPipe, with browser FaceDetector as backup) ---- */
+async function loadFaceDetector() {
+    // Try MediaPipe first
+    try {
+        const base = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+        const vision = await import(base + "/vision_bundle.mjs");
+        const fileset = await vision.FilesetResolver.forVisionTasks(base + "/wasm");
+        const mp = await vision.FaceDetector.createFromOptions(fileset, {
+            baseOptions: {
+                modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite"
+            },
+            runningMode: "VIDEO",
+            minDetectionConfidence: 0.5
+        });
+        faceDetector = {
+            count: async (video) => mp.detectForVideo(video, performance.now()).detections.length
+        };
+        return;
+    } catch (e) {
+        console.error("MediaPipe face detector failed:", e);
+    }
+
+    // Backup: the browser's built-in FaceDetector (Chrome/Edge, if enabled)
+    if ("FaceDetector" in window) {
+        try {
+            const native = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 5 });
+            faceDetector = {
+                count: async (video) => (await native.detect(video)).length
+            };
+            return;
+        } catch (e) {
+            console.error("Native face detector failed:", e);
+        }
+    }
+
+    setCamStatus("⚠ Face detection unavailable", true);
+}
+
+function startFaceMonitoring() {
+    const video = document.getElementById("camVideo");
+    let noFaceSince = null;
+    let multiSince = null;
+    let busy = false;
+
+    faceInterval = setInterval(async () => {
+        if (busy || !proctorActive || !faceDetector || video.readyState < 2) return;
+        busy = true;
+
+        let count = null;
+        try {
+            count = await faceDetector.count(video);
+        } catch (e) { count = null; }
+        busy = false;
+
+        if (count === null || !proctorActive) return;
+        const now = Date.now();
+
+        if (count === 0) {
+            setCamStatus("⚠ No face visible", true);
+            multiSince = null;
+            if (!noFaceSince) noFaceSince = now;
+            if (now - noFaceSince >= NO_FACE_HOLD_MS && canFire("noface", VIOLATION_COOLDOWN_MS)) {
+                addViolation("face", "Your face is not visible in the camera.");
+            }
+        } else if (count > 1) {
+            setCamStatus("⚠ " + count + " people detected", true);
+            noFaceSince = null;
+            if (!multiSince) multiSince = now;
+            if (now - multiSince >= MULTI_FACE_HOLD_MS && canFire("multiface", VIOLATION_COOLDOWN_MS)) {
+                addViolation("face", "More than one person is visible in the camera.");
+            }
+        } else {
+            noFaceSince = null;
+            multiSince = null;
+            setCamStatus("✅ Face detected", false);
+        }
+    }, 400);
+}
+
+/* ---- 3. Sound detection ---- */
+function startAudioMonitoring() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new Ctx();
+    audioCtx.resume();
+
+    const source = audioCtx.createMediaStreamSource(new MediaStream(mediaStream.getAudioTracks()));
+    const analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 1024;
+    source.connect(analyser);
+    const buf = new Uint8Array(analyser.fftSize);
+
+    const startedAt = Date.now();
+    let baseline = 0, samples = 0, calibrated = false;
+    let threshold = 0.08;
+    let loudMs = 0;
+
+    audioInterval = setInterval(() => {
+        if (!proctorActive) return;
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+
+        analyser.getByteTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) {
+            const v = (buf[i] - 128) / 128;
+            sum += v * v;
+        }
+        const rms = Math.sqrt(sum / buf.length);
+
+        // First 2 seconds: measure the room's normal noise level
+        if (Date.now() - startedAt < 2000) {
+            baseline += rms; samples++;
+            setMicStatus("🎤 Calibrating...", false);
+            return;
+        }
+        if (!calibrated) {
+            calibrated = true;
+            threshold = Math.max(MIN_NOISE_LEVEL, (baseline / Math.max(samples, 1)) * NOISE_SENSITIVITY);
+        }
+
+        if (rms > threshold) loudMs += 100;
+        else loudMs = Math.max(0, loudMs - 50);
+
+        setMicStatus(loudMs >= 300 ? "🔊 Noise detected" : "🎤 Mic on", loudMs >= 300);
+
+        if (loudMs >= NOISE_HOLD_MS && canFire("noise", VIOLATION_COOLDOWN_MS)) {
+            loudMs = 0;
+            addViolation("sound", "Sound / talking detected. Please stay quiet.");
+        }
+    }, 100);
+}
+
+/* ---- Start the quiz (ask permissions first) ---- */
+        async function startQuiz() {
+            if (getLockedUntil() > Date.now()) {   // quiz is locked after a failed attempt
+                showLockScreen();
+                return;
+            }
+            const btn = document.getElementById("startBtn");
+            const err = document.getElementById("startError");
+            err.style.display = "none";
+            btn.disabled = true;
+            btn.innerText = "Requesting access...";
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                err.innerText = "Camera access is not available. Open this page over HTTPS (or localhost) in an up-to-date browser.";
+                err.style.display = "block";
+                btn.disabled = false;
+                btn.innerText = "🎥 Allow Camera & Mic and Start Quiz";
+                return;
+            }
+
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 640, height: 480, facingMode: "user" },
+                    audio: true
+                });
+            } catch (e) {
+                err.innerText = "Camera and microphone permission is required to take this quiz. Please allow access in your browser and try again.";
+                err.style.display = "block";
+                btn.disabled = false;
+                btn.innerText = "🎥 Allow Camera & Mic and Start Quiz";
+                return;
+            }
+
+            // If the camera or mic gets turned off in the middle, terminate
+            mediaStream.getTracks().forEach(track => {
+                track.onended = () => {
+                    if (proctorActive && !quizSubmitted) {
+                        terminateQuiz("Camera or microphone was turned off.");
+                    }
+                };
+            });
+
+            const video = document.getElementById("camVideo");
+            video.srcObject = mediaStream;
+            try { await video.play(); } catch (e) {}
+
+            document.getElementById("startSection").style.display = "none";
+            document.getElementById("quizSection").style.display = "block";
+            document.getElementById("camBox").style.display = "block";
+            setCamStatus("Loading face detection...", false);
+
+            proctorActive = true;
+            startAudioMonitoring();
+            loadFaceDetector().then(() => {
+                if (faceDetector) setCamStatus("✅ Face detected", false);
+                startFaceMonitoring();
+            });
+
+            renderQuestion();
+            startTimer();
+        }
+
+        /* ===================== QUIZ ===================== */
+        function renderQuestion() {
+            if (questions.length === 0) return;
+            const q = questions[currentQ];
+            document.getElementById("qNumber").innerText = "Question " + (currentQ + 1);
+            document.getElementById("qText").innerText = q.text;
+            document.getElementById("progressText").innerText = "Question " + (currentQ + 1) + " of " + questions.length;
+            const pct = Math.round(((currentQ + 1) / questions.length) * 100);
+            document.getElementById("progressPct").innerText = pct + "%";
+            document.getElementById("progressFill").style.width = pct + "%";
+
+            const container = document.getElementById("optionsContainer");
+            container.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
+            q.options.forEach((opt, i) => {
+                const div = document.createElement("div");
+                div.className = "option" + (userAnswers[currentQ] === i ? " selected" : "");
+                div.onclick = () => selectOption(i);
+                div.innerHTML = `<div class="option-letter">${letters[i]}</div><div class="option-text">${opt}</div>`;
+                container.appendChild(div);
+            });
+
+            document.getElementById("backBtn").style.visibility = currentQ === 0 ? "hidden" : "visible";
+            document.getElementById("nextBtn").disabled = userAnswers[currentQ] === null;
+            document.getElementById("nextBtn").innerText = currentQ === questions.length - 1 ? "Submit Quiz" : "Next →";
+        }
+
+        function selectOption(index) {
+            if (quizSubmitted) return;
+            userAnswers[currentQ] = index;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            if (currentQ < questions.length - 1) {
+                currentQ++;
+                renderQuestion();
+            } else {
+                submitQuiz(false);
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQ > 0) {
+                currentQ--;
+                renderQuestion();
+            }
+        }
+
+        async function submitQuiz(timedOut = false) {
+            if (quizSubmitted) return;          // prevent double submit
+            quizSubmitted = true;
+            clearInterval(timerInterval);
+            localStorage.removeItem(timerKey);  // "Try Again" will start a fresh timer
+            stopProctoring();                   // turn off camera + mic
+            clearTimeout(bannerTimeout);
+            document.getElementById("warnBanner").classList.remove("show");
+
+            const answersPayload = {};
+            questions.forEach((q, i) => {
+                const selectedIndex = userAnswers[i];
+                if (selectedIndex !== null) {
+                    const letterMap = ["A", "B", "C", "D"];
+                    answersPayload[q.id] = letterMap[selectedIndex];
+                }
+            });
+
+            document.getElementById("quizSection").style.display = "none";
+            const resultsCard = document.getElementById("resultsSection");
+            resultsCard.style.display = "block";
+            document.getElementById("resultTitle").innerText =
+                timedOut ? "Time's up! Grading your quiz..." : "Grading your quiz...";
+
+            const response = await fetch(`/courses/${courseId}/quiz/submit`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ answers: answersPayload })
+            });
+            const data = await response.json();
+
+            const icon = document.getElementById("resultIcon");
+            const iconSvg = document.getElementById("resultIconSvg");
+            const title = document.getElementById("resultTitle");
+            const scoreText = document.getElementById("resultScore");
+            const actions = document.getElementById("resultActions");
+
+            if (data.passed) {
+                localStorage.removeItem(lockKey);
+                icon.className = "result-icon pass";
+                iconSvg.innerHTML = '<polyline points="20 6 9 17 4 12"/>';
+                title.innerText = "Perfect Score! 🎉";
+                scoreText.innerHTML = `You got <span>${data.score} out of ${data.total}</span> correct. You've earned your certificate!`;
+                actions.innerHTML = `
+                    <a href="/certificate/${data.certificate_id}" class="cert-btn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg>
+                        View Certificate
+                    </a>
+                `;
+            } else {
+                icon.className = "result-icon fail";
+                iconSvg.innerHTML = '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';
+                setQuizLock();   // failed -> quiz locked for 5 hours
+                title.innerText = timedOut ? "Time's Up!" : "Not Quite There";
+                scoreText.innerHTML = (timedOut ? "Your 5 minutes are over and the quiz was submitted automatically. " : "")
+                    + `You got <span>${data.score} out of ${data.total}</span> correct. You need a perfect score to earn the certificate.`
+                    + `<br><br>🔒 You can retake this quiz after 5 hours (${openAtText()}).`;
+                actions.innerHTML = `<a href="/courses/${courseId}" class="retry-btn">Back to Syllabus</a>`;
+            }
+        }
+
+        // On page load: if the user failed recently, show the lock screen instead of the start screen
+        if (getLockedUntil() > Date.now()) {
+            showLockScreen();
+        }
+        // Otherwise the quiz starts when the user clicks "Allow Camera & Mic and Start Quiz"
+    </script>
+</body>
+</html>

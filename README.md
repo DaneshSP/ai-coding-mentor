@@ -168,4 +168,4 @@ Rules for everyone:
 
 ## Team
 
-Built by **DaneshSP** and friends.
+Built by Danesh SP, Iranna A Gadyal, Praveen S Hyalad.
